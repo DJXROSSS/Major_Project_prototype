@@ -8,7 +8,7 @@ const { authRateLimit } = require("../../../middleware/auth-rate-limit");
 const { MOBILE_FIRST_LOGIN, REGISTRATION_PASSWORD_COST } = require("../../../utils/registration");
 const router = Router();
 const JWT_SECRET = process.env.JWT_SECRET || "placepro-dev-secret";
-const cookieOptions = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: 7 * 24 * 60 * 60 * 1000 };
+const cookieOptions = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: process.env.NODE_ENV === "production" ? "none" : "lax", maxAge: 7 * 24 * 60 * 60 * 1000 };
 function session(res, u) {
   const token = jwt.sign({ 
           userId: u.user_id, 
