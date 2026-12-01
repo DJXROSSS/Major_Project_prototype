@@ -54,6 +54,9 @@ const SKILL_GUIDANCE: Record<string, string> = {
 
 const DATE_OPTS: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" };
 
+/**
+ * Display the signed-in student’s summary and performance information.
+ */
 export default function StudentDashboard() {
   const user = useAppStore((s) => s.user);
   const navigate = useAppStore((s) => s.navigate);

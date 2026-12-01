@@ -6,30 +6,45 @@ import { XIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * Render the dialog component. Forward additional props to DialogPrimitive.Root.
+ */
 function Dialog({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
 }
 
+/**
+ * Render the dialog trigger component. Forward additional props to DialogPrimitive.Trigger.
+ */
 function DialogTrigger({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Trigger>) {
   return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />
 }
 
+/**
+ * Render the dialog portal component. Forward additional props to DialogPrimitive.Portal.
+ */
 function DialogPortal({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Portal>) {
   return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />
 }
 
+/**
+ * Render the dialog close component. Forward additional props to DialogPrimitive.Close.
+ */
 function DialogClose({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Close>) {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />
 }
 
+/**
+ * Render the dialog overlay component. Forward additional props to DialogPrimitive.Overlay. Apply the shared component styling.
+ */
 function DialogOverlay({
   className,
   ...props
@@ -46,6 +61,9 @@ function DialogOverlay({
   )
 }
 
+/**
+ * Render the dialog content component.
+ */
 function DialogContent({
   className,
   children,
@@ -80,6 +98,9 @@ function DialogContent({
   )
 }
 
+/**
+ * Render the dialog header component. Forward additional props to div. Apply the shared component styling.
+ */
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -90,6 +111,9 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/**
+ * Render the dialog footer component. Forward additional props to div. Apply the shared component styling.
+ */
 function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -103,6 +127,9 @@ function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/**
+ * Render the dialog title component. Forward additional props to DialogPrimitive.Title. Apply the shared component styling.
+ */
 function DialogTitle({
   className,
   ...props
@@ -116,6 +143,9 @@ function DialogTitle({
   )
 }
 
+/**
+ * Render the dialog description component. Forward additional props to DialogPrimitive.Description. Apply the shared component styling.
+ */
 function DialogDescription({
   className,
   ...props

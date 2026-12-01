@@ -9,6 +9,9 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 
+/**
+ * Guide users through changing their password and completing the sign-in flow.
+ */
 export default function ChangePasswordPage() {
   const router = useRouter();
   const user = useAppStore(s => s.user);

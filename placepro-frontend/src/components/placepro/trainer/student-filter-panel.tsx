@@ -15,6 +15,9 @@ const projectOptions = [
   { label: "Has approved projects", value: "has-project" }, { label: "No approved projects", value: "no-project" },
   { label: "Project score below 60%", value: "score-below-60" }, { label: "Project score 60% or higher", value: "score-at-least-60" },
 ];
+/**
+ * Render the available student-list filters and apply selections.
+ */
 export default function StudentFilterPanel({ filters, apply, batches, sections, columns }: {
   filters: StudentFilters; apply: (filters: StudentFilters) => void; batches: FilterOption[]; sections: FilterOption[];
   columns: ReturnType<typeof useSubjectColumns>;

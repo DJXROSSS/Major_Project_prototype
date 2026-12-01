@@ -32,6 +32,9 @@ const STATUS_TONE: Record<AuditStatus, "success" | "warning" | "danger"> = {
   failed: "danger",
 };
 
+/**
+ * Display audit events with controls for finding relevant activity.
+ */
 export default function AuditLogsPage() {
   const [search, setSearch] = useState("");
   const [moduleFilter, setModuleFilter] = useState("all");
@@ -63,6 +66,9 @@ export default function AuditLogsPage() {
   const paged = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
   const hasFilters = search !== "" || moduleFilter !== "all" || statusFilter !== "all";
 
+  /**
+   * Reset the current filters to their default values.
+   */
   function resetFilters() {
     setSearch("");
     setModuleFilter("all");
@@ -185,10 +191,16 @@ export default function AuditLogsPage() {
   );
 }
 
+/**
+ * Format an audit event date for display.
+ */
 function formatDay(iso: string) {
   return new Date(iso).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 }
 
+/**
+ * Format an audit event time for display.
+ */
 function formatTime(iso: string) {
   return new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
 }

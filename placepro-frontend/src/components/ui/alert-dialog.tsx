@@ -6,12 +6,18 @@ import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog"
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
 
+/**
+ * Render the alert dialog component. Forward additional props to AlertDialogPrimitive.Root.
+ */
 function AlertDialog({
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
   return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />
 }
 
+/**
+ * Render the alert dialog trigger component. Forward additional props to AlertDialogPrimitive.Trigger.
+ */
 function AlertDialogTrigger({
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Trigger>) {
@@ -20,6 +26,9 @@ function AlertDialogTrigger({
   )
 }
 
+/**
+ * Render the alert dialog portal component. Forward additional props to AlertDialogPrimitive.Portal.
+ */
 function AlertDialogPortal({
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Portal>) {
@@ -28,6 +37,9 @@ function AlertDialogPortal({
   )
 }
 
+/**
+ * Render the alert dialog overlay component. Forward additional props to AlertDialogPrimitive.Overlay. Apply the shared component styling.
+ */
 function AlertDialogOverlay({
   className,
   ...props
@@ -44,6 +56,9 @@ function AlertDialogOverlay({
   )
 }
 
+/**
+ * Render the alert dialog content component.
+ */
 function AlertDialogContent({
   className,
   ...props
@@ -63,6 +78,9 @@ function AlertDialogContent({
   )
 }
 
+/**
+ * Render the alert dialog header component. Forward additional props to div. Apply the shared component styling.
+ */
 function AlertDialogHeader({
   className,
   ...props
@@ -76,6 +94,9 @@ function AlertDialogHeader({
   )
 }
 
+/**
+ * Render the alert dialog footer component. Forward additional props to div. Apply the shared component styling.
+ */
 function AlertDialogFooter({
   className,
   ...props
@@ -92,6 +113,9 @@ function AlertDialogFooter({
   )
 }
 
+/**
+ * Render the alert dialog title component. Forward additional props to AlertDialogPrimitive.Title. Apply the shared component styling.
+ */
 function AlertDialogTitle({
   className,
   ...props
@@ -105,6 +129,9 @@ function AlertDialogTitle({
   )
 }
 
+/**
+ * Render the alert dialog description component. Forward additional props to AlertDialogPrimitive.Description. Apply the shared component styling.
+ */
 function AlertDialogDescription({
   className,
   ...props
@@ -118,6 +145,9 @@ function AlertDialogDescription({
   )
 }
 
+/**
+ * Render the alert dialog action component. Forward additional props to AlertDialogPrimitive.Action. Apply the shared component styling.
+ */
 function AlertDialogAction({
   className,
   ...props
@@ -130,6 +160,9 @@ function AlertDialogAction({
   )
 }
 
+/**
+ * Render the alert dialog cancel component. Forward additional props to AlertDialogPrimitive.Cancel. Apply the shared component styling.
+ */
 function AlertDialogCancel({
   className,
   ...props

@@ -1,4 +1,7 @@
 class ProfileProviderError extends Error {
+  /**
+   * Create a provider error with a stable code and HTTP status for callers.
+   */
   constructor(message, { code = "PROFILE_PROVIDER_ERROR", statusCode = 502 } = {}) {
     super(message);
     this.name = "ProfileProviderError";
@@ -7,6 +10,10 @@ class ProfileProviderError extends Error {
   }
 }
 
+/**
+ * Request JSON or text from a profile provider with a ten-second timeout.
+ * Translate network, HTTP, and response parsing failures into provider errors.
+ */
 async function requestJson(url, { headers = {}, method = "GET", body, responseType = "json" } = {}) {
   let response;
   try {

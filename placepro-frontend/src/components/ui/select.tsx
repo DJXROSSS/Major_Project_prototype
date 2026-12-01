@@ -6,24 +6,36 @@ import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * Render the select component. Forward additional props to SelectPrimitive.Root.
+ */
 function Select({
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Root>) {
   return <SelectPrimitive.Root data-slot="select" {...props} />
 }
 
+/**
+ * Render the select group component. Forward additional props to SelectPrimitive.Group.
+ */
 function SelectGroup({
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Group>) {
   return <SelectPrimitive.Group data-slot="select-group" {...props} />
 }
 
+/**
+ * Render the select value component. Forward additional props to SelectPrimitive.Value.
+ */
 function SelectValue({
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Value>) {
   return <SelectPrimitive.Value data-slot="select-value" {...props} />
 }
 
+/**
+ * Render the select trigger component. Forward additional props to SelectPrimitive.Trigger. Apply the shared component styling.
+ */
 function SelectTrigger({
   className,
   size = "default",
@@ -50,6 +62,9 @@ function SelectTrigger({
   )
 }
 
+/**
+ * Render the select content component.
+ */
 function SelectContent({
   className,
   children,
@@ -85,6 +100,9 @@ function SelectContent({
   )
 }
 
+/**
+ * Render the select label component. Forward additional props to SelectPrimitive.Label. Apply the shared component styling.
+ */
 function SelectLabel({
   className,
   ...props
@@ -98,6 +116,9 @@ function SelectLabel({
   )
 }
 
+/**
+ * Render the select item component. Forward additional props to SelectPrimitive.Item. Apply the shared component styling.
+ */
 function SelectItem({
   className,
   children,
@@ -122,6 +143,9 @@ function SelectItem({
   )
 }
 
+/**
+ * Render the select separator component. Forward additional props to SelectPrimitive.Separator. Apply the shared component styling.
+ */
 function SelectSeparator({
   className,
   ...props
@@ -135,6 +159,9 @@ function SelectSeparator({
   )
 }
 
+/**
+ * Render the select scroll up button component. Forward additional props to SelectPrimitive.ScrollUpButton. Apply the shared component styling.
+ */
 function SelectScrollUpButton({
   className,
   ...props
@@ -153,6 +180,9 @@ function SelectScrollUpButton({
   )
 }
 
+/**
+ * Render the select scroll down button component. Forward additional props to SelectPrimitive.ScrollDownButton. Apply the shared component styling.
+ */
 function SelectScrollDownButton({
   className,
   ...props

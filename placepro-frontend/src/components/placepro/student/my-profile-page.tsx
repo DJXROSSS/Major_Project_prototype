@@ -14,6 +14,9 @@ import { Button } from "@/components/ui/button";
 /* My Profile                                                          */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Display profile information for the signed-in student.
+ */
 export default function MyProfilePage() {
   const navigate = useAppStore((s) => s.navigate);
   const user = useAppStore((s) => s.user);

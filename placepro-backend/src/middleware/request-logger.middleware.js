@@ -1,6 +1,10 @@
 const { randomUUID } = require("crypto");
 const { logger } = require("../utils/logger");
 
+/**
+ * Create middleware that assigns a request ID and logs each completed response.
+ * Completion severity depends on the response status and includes elapsed time.
+ */
 function requestLogger(service) {
   return (req, res, next) => {
     const requestId = typeof req.headers["x-request-id"] === "string" && req.headers["x-request-id"].length <= 100

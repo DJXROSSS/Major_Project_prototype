@@ -16,6 +16,10 @@ import { cn } from "@/lib/utils";
 /* SearchInput                                                         */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Render a controlled search input with a clear button.
+ * Clearing the value returns focus to the input.
+ */
 export function SearchInput({
   value,
   onChange,
@@ -68,6 +72,10 @@ export interface FilterOption {
   value: string;
 }
 
+/**
+ * Render a controlled filter dropdown with an unrestricted "all" option.
+ * Displays the matching option label or the supplied fallback label.
+ */
 export function FilterSelect({
   value,
   onChange,

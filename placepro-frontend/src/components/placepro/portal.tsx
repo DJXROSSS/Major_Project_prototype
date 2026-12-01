@@ -9,6 +9,10 @@ import LoginPage from "@/components/placepro/auth/login-page";
 import { AppShell } from "@/components/placepro/shell/app-shell";
 import RouteView from "@/components/placepro/route-view";
 
+/**
+ * Restore the session and select the appropriate authentication or portal screen.
+ * Synchronizes allowed routes with application state and refreshes roster data as needed.
+ */
 export default function Portal() {
   const user = useAppStore(s => s.user);
   const storedRoute = useAppStore(s => s.route);

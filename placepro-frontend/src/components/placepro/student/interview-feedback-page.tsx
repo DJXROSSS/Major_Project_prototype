@@ -22,6 +22,9 @@ import { Card } from "@/components/ui/card";
 
 const DATE_OPTS: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" };
 
+/**
+ * Display interview feedback available to the signed-in student.
+ */
 export default function InterviewFeedbackPage() {
   const user = useAppStore((s) => s.user);
   const feedback = useAppStore((s) => s.feedback);

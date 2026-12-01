@@ -6,6 +6,9 @@ const KNOWN_SKILL_NAMES: Record<string, string> = {
   sysdesign: "System Design", aptitude: "Aptitude",
 };
 
+/**
+ * Find a skill by identifier, numeric identifier, or case-insensitive name.
+ */
 export const findSkill = (skills: Skill[] = [], id: string): Skill | undefined => {
   if (!id) return undefined;
   const normalizedId = String(id).toLowerCase().trim();
@@ -18,6 +21,10 @@ export const findSkill = (skills: Skill[] = [], id: string): Skill | undefined =
   );
 };
 
+/**
+ * Resolve a skill's display name from the taxonomy or known fallback names.
+ * Unknown identifiers are displayed as supplied.
+ */
 export const skillName = (skills: Skill[] = [], id: string): string => {
   const found = findSkill(skills, id);
   if (found) return found.name;
@@ -25,12 +32,18 @@ export const skillName = (skills: Skill[] = [], id: string): string => {
   return id || "Unknown skill";
 };
 
+/**
+ * Resolve a skill's domain, using General for unknown skills.
+ */
 export const skillDomain = (skills: Skill[] = [], id: string): string => {
   const found = findSkill(skills, id);
   if (found) return found.domain;
   return "General";
 };
 
+/**
+ * Group skill identifiers by their nonempty domain labels.
+ */
 export const domainGroups = (skills: Skill[] = []): { label: string; skills: string[] }[] => {
   const domains = [...new Set(skills.map((s) => s.domain).filter(Boolean))];
   return domains.map((label) => ({
@@ -39,10 +52,17 @@ export const domainGroups = (skills: Skill[] = []): { label: string; skills: str
   }));
 };
 
+/**
+ * Select skills belonging to a domain, ignoring case.
+ */
 export const domainSkills = (skills: Skill[] = [], domain: string): Skill[] => {
   return skills.filter((s) => s.domain.toLowerCase() === domain.toLowerCase());
 };
 
+/**
+ * Convert a student's score map into named skill entries.
+ * Known code and numeric ID aliases are deduplicated before unknown scores are added.
+ */
 export const skillEntries = (
   student: Student,
   skills: Skill[] = []
@@ -93,6 +113,10 @@ export const skillEntries = (
   return entries;
 };
 
+/**
+ * Return the student's domain averages, preferring values supplied by the backend.
+ * When those are absent, calculate averages from the available skill scores.
+ */
 export const domainScores = (
   student: Student,
   skills: Skill[] = []
@@ -119,6 +143,9 @@ export const domainScores = (
   });
 };
 
+/**
+ * Get a student's score for a domain, falling back to a calculated average or zero.
+ */
 export const studentDomainScore = (student: Student, domain: string, skills: Skill[] = []): number => {
   if (!student) return 0;
   if (student.domainAverages && student.domainAverages[domain] !== undefined) {
@@ -129,12 +156,19 @@ export const studentDomainScore = (student: Student, domain: string, skills: Ski
   return found ? found.score : 0;
 };
 
+/**
+ * Average student scores for a domain and round to one decimal place.
+ * An empty student list produces zero.
+ */
 export const domainAverage = (students: Student[] = [], domain: string, skills: Skill[] = []): number => {
   if (!students.length) return 0;
   const scores = students.map((s) => studentDomainScore(s, domain, skills));
   return Number((scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1));
 };
 
+/**
+ * Find the student's lowest-scoring domain, or null when no scores exist.
+ */
 export const weakestDomain = (
   student: Student,
   skills: Skill[] = []

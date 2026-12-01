@@ -3,6 +3,12 @@ const http = require("http");
 const https = require("https");
 const { logger } = require("../utils/logger");
 
+/**
+ * Create middleware that streams requests and responses to an upstream service.
+ * Connection failures are forwarded to Express as service-unavailable errors.
+ * @param {string} target Base URL of the upstream service.
+ * @returns {Function} Express middleware for proxying requests.
+ */
 function createProxy(target) {
   const targetUrl = new URL(target);
   const transport = targetUrl.protocol === "https:" ? https : http;

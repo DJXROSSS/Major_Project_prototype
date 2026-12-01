@@ -8,6 +8,9 @@ import { cn } from "@/lib/utils";
 /* PageHeader — page title + optional subtitle, actions, breadcrumbs    */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Render a page title with optional subtitle and actions.
+ */
 export function PageHeader({
   title,
   subtitle,
@@ -34,6 +37,9 @@ export function PageHeader({
 /* Breadcrumbs                                                         */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Display an ordered breadcrumb trail, emphasizing its final item.
+ */
 export function Breadcrumbs({ items }: { items: string[] }) {
   return (
     <nav aria-label="Breadcrumb" className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden text-[13px] text-muted-foreground">
@@ -54,6 +60,9 @@ export function Breadcrumbs({ items }: { items: string[] }) {
 /* SectionHeading — inside-page group headings with optional action     */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Display a section title with an optional description and action.
+ */
 export function SectionHeading({
   title,
   description,

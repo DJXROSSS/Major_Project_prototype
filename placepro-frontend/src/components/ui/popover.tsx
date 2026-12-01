@@ -5,18 +5,27 @@ import * as PopoverPrimitive from "@radix-ui/react-popover"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * Render the popover component. Forward additional props to PopoverPrimitive.Root.
+ */
 function Popover({
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />
 }
 
+/**
+ * Render the popover trigger component. Forward additional props to PopoverPrimitive.Trigger.
+ */
 function PopoverTrigger({
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Trigger>) {
   return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />
 }
 
+/**
+ * Render the popover content component.
+ */
 function PopoverContent({
   className,
   align = "center",
@@ -39,6 +48,9 @@ function PopoverContent({
   )
 }
 
+/**
+ * Render the popover anchor component. Forward additional props to PopoverPrimitive.Anchor.
+ */
 function PopoverAnchor({
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Anchor>) {

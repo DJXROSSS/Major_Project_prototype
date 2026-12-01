@@ -6,6 +6,10 @@ LEFT JOIN LATERAL (
   WHERE ceb.company_id = c.role_id
 ) batches ON TRUE`;
 
+/**
+ * Convert a company database row into the API representation.
+ * Eligible batches are exposed both as objects and as identifiers.
+ */
 function companyResponse(c) {
   const batches = c.eligible_batches || [];
   return { id: String(c.role_id), name: c.company_name, role: c.role_title, industry: c.industry,
@@ -13,10 +17,17 @@ function companyResponse(c) {
     eligibleBatchIds: batches.map(b => b.id), eligibleBatches: batches };
 }
 
+/**
+ * Reject invalid company requirements with an HTTP 400 error.
+ */
 function invalid(message) {
   const error = new Error(message); error.statusCode = 400; throw error;
 }
 
+/**
+ * Validate and deduplicate eligible batch identifiers.
+ * Only active batches are accepted and locked against deletion during the transaction.
+ */
 async function validateBatchIds(db, ids) {
   if (!Array.isArray(ids) || !ids.length) invalid("Select at least one eligible batch");
   if (ids.some(id => !["string", "number"].includes(typeof id) || !/^[1-9]\d*$/.test(String(id)) || BigInt(id) > 9223372036854775807n)) invalid("Invalid eligible batch ID");
@@ -26,6 +37,10 @@ async function validateBatchIds(db, ids) {
   return unique;
 }
 
+/**
+ * Validate CGPA and matching criteria, including ranges and duplicate skills.
+ * Skill references must resolve to active numeric taxonomy entries.
+ */
 async function validateCriteria(db, cgpa, criteria) {
   if (typeof cgpa !== "number" || !Number.isFinite(cgpa) || cgpa < 0 || cgpa > 10) invalid("Minimum CGPA must be between 0 and 10");
   if (!Array.isArray(criteria)) invalid("Criteria must be an array");
@@ -50,6 +65,10 @@ async function validateCriteria(db, cgpa, criteria) {
   }
 }
 
+/**
+ * Load students from eligible batches with their skill and approved project scores.
+ * Only valid GitHub repository links are exposed in the matching data.
+ */
 // Filter by database batch IDs before loading scores. Three bulk queries, independent of student count.
 async function matchingStudents(db, batchIds) {
   const { rows } = await db.query(`SELECT s.*, u.mobile_number, ab.name AS batch_name FROM students s

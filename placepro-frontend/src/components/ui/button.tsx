@@ -35,6 +35,9 @@ const buttonVariants = cva(
   }
 )
 
+/**
+ * Render the button component. Forward additional props to Comp. Apply the shared component styling.
+ */
 function Button({
   className,
   variant,

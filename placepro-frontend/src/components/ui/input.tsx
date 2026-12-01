@@ -2,6 +2,9 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * Render the input component. Forward additional props to input. Apply the shared component styling.
+ */
 function Input({ className, type, ...props }: React.ComponentProps<"input">) {
   return (
     <input

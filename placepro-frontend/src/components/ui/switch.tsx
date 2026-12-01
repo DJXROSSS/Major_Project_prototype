@@ -5,6 +5,9 @@ import * as SwitchPrimitive from "@radix-ui/react-switch"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * Render the switch component. Forward additional props to SwitchPrimitive.Root. Apply the shared component styling.
+ */
 function Switch({
   className,
   ...props

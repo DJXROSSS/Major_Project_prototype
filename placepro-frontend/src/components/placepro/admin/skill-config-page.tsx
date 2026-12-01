@@ -64,6 +64,9 @@ const EMPTY_FORM: SkillForm = {
   defaultVisible: false,
 };
 
+/**
+ * Manage the skills and evaluation settings used in the portal.
+ */
 export default function SkillConfigPage() {
   const skills = useAppStore((s) => s.skills);
   const domains = useAppStore((s) => s.domains);
@@ -100,6 +103,9 @@ export default function SkillConfigPage() {
 
   const hasFilters = search !== "" || domainFilter !== "all" || statusFilter !== "all";
 
+  /**
+   * Open the form for adding a new record.
+   */
   function openAdd() {
     setEditing(null);
     setForm({ ...EMPTY_FORM, domainId: domains.find((domain) => domain.active)?.id ?? "" });
@@ -107,6 +113,9 @@ export default function SkillConfigPage() {
     setDialogOpen(true);
   }
 
+  /**
+   * Open the editing form with the selected record’s current values.
+   */
   function openEdit(s: Skill) {
     setEditing(s);
     setForm({
@@ -123,6 +132,9 @@ export default function SkillConfigPage() {
   }
 
   const [saving, setSaving] = useState(false);
+  /**
+   * Validate and save the skill configuration form.
+   */
   async function saveSkill() {
     if (!form.name.trim()) { setError("Subject name is required."); return; }
     const selectedDomain = domains.find((domain) => domain.id === form.domainId);
@@ -137,6 +149,9 @@ export default function SkillConfigPage() {
     } catch (err) { setError(err instanceof Error ? err.message : "Unable to save subject."); }
     finally { setSaving(false); }
   }
+  /**
+   * Confirm deletion of the selected record.
+   */
   async function confirmDelete() {
     if (!deleting) return;
     try {

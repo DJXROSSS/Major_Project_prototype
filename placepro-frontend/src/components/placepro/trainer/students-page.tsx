@@ -42,6 +42,9 @@ const DEFAULT_SORT = "name-asc";
 const VALID_SORTS = new Set(SORT_OPTIONS.map(option => option.value));
 const API_SORTS: Record<string, string> = { "name-asc": "name_asc", "name-desc": "name_desc", "cgpa-desc": "cgpa_desc", "cgpa-asc": "cgpa_asc" };
 
+/**
+ * Update the student-list URL using the supplied query parameters.
+ */
 function updateListUrl(params: URLSearchParams, replace = false) {
   const search = params.toString();
   const href = `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`;
@@ -49,8 +52,14 @@ function updateListUrl(params: URLSearchParams, replace = false) {
   else window.history.pushState(null, "", href);
 }
 
+/**
+ * Convert the unrestricted filter value to an omitted API parameter.
+ */
 const optionalFilter = (value: string) => value === "all" ? undefined : value;
 
+/**
+ * Display and manage the filtered, paginated student roster.
+ */
 export default function StudentsPage() {
   const user = useAppStore(s => s.user);
   const importRevision = useRegistrationImports((s) => s.revision);
@@ -89,7 +98,13 @@ export default function StudentsPage() {
   const batchOptions = useMemo(() => batches.map(b => ({ label: b.name, value: b.name })), [batches]);
   const filters = readStudentFilters(new URLSearchParams(searchParams.toString()));
   const sectionOptions = useMemo<FilterOption[]>(() => [...new Set(batches.flatMap(b => b.sections))].sort().map(s => ({ label: `Section ${s}`, value: s })), [batches]);
+  /**
+   * Apply the selected filters to the student-list URL.
+   */
   const applyFilters = (nextFilters: StudentFilters) => updateListUrl(applyStudentFilters(new URLSearchParams(window.location.search), nextFilters));
+  /**
+   * Update one student-list query parameter.
+   */
   const updateQuery = (key: string, value: string) => {
     const next = new URLSearchParams(window.location.search);
     if (!value || value === "all") next.delete(key); else next.set(key, value);
@@ -116,10 +131,16 @@ export default function StudentsPage() {
     return () => window.clearTimeout(timer);
   }, [searchTerm, query]);
   const filtersActive = !!query || [batch, section, pr, domain, projectFilter].some(v => v !== "all");
+  /**
+   * Reset the current filters to their default values.
+   */
   const resetFilters = () => {
     setSearchText("");
     updateListUrl(new URLSearchParams());
   };
+  /**
+   * Update the current student-list page in the URL.
+   */
   const setPage = (value: number) => updateQuery("page", String(value));
   useEffect(() => {
     const request = new AbortController();
@@ -136,10 +157,16 @@ export default function StudentsPage() {
   const currentPage = result.page;
   const pageCount = Math.max(1, Math.ceil(result.total / PAGE_SIZE));
   const editBatch = editingStudent ? batches.find(item => item.id === editingStudent.batchId || item.name === editingStudent.batch) : undefined;
+  /**
+   * Open the student editor for the selected record and mode.
+   */
   const openEditor = (student: Student, mode: "details" | "section") => {
     setEditingStudent(student); setEditMode(mode); setMutationError("");
     setEditForm({ name: student.name, email: student.email, mobileNumber: student.mobileNumber || "", section: student.section, cgpa: String(student.cgpa) });
   };
+  /**
+   * Save the changes in the student editor.
+   */
   const saveStudent = async () => {
     if (!editingStudent || mutating) return;
     setMutating(true); setMutationError("");

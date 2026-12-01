@@ -26,6 +26,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+/**
+ * Open the registration workflow for an administrator.
+ */
 export default function RegistrationButton({
   role,
   onRegistered,

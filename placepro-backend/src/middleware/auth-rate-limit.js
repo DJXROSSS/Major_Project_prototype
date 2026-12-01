@@ -1,3 +1,6 @@
+/**
+ * Limit attempts per IP and user or email within a per-process time window.
+ */
 // Per auth-service process. Do not trust client-supplied forwarding headers.
 function authRateLimit(limit = 15, windowMs = 15 * 60 * 1000) {
   const attempts = new Map();

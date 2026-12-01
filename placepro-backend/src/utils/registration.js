@@ -4,11 +4,21 @@ const REGISTRATION_PASSWORD_COST = 12;
 // Bulk accounts use their stored mobile number until they set a password.
 const MOBILE_FIRST_LOGIN = "!mobile-first-login";
 
+/**
+
+
+ * Throw a registration error with an HTTP status for the caller.
+
+
+ */
 function invalid(message, statusCode = 400) {
   const error = new Error(message);
   error.statusCode = statusCode;
   throw error;
 }
+/**
+ * Normalize supported Indian number prefixes and validate the ten-digit mobile number.
+ */
 function normalizeMobile(value) {
   if (typeof value !== "string") invalid("Mobile number is required");
   let phone = value.replace(/[\s()-]/g, "");
@@ -19,6 +29,9 @@ function normalizeMobile(value) {
     invalid("Enter a valid 10-digit Indian mobile number");
   return phone;
 }
+/**
+ * Check whether a value is a positive PostgreSQL bigint identifier.
+ */
 function positiveId(value) {
   return (
     ["string", "number"].includes(typeof value) &&
@@ -27,6 +40,13 @@ function positiveId(value) {
   );
 }
 
+/**
+
+
+ * Find a student by roll number or email and reject conflicting identity details.
+
+
+ */
 async function findStudentByIdentity(
   client,
   { rollNumber, name, email, academicBatchId },
@@ -71,6 +91,13 @@ async function findStudentByIdentity(
   return student;
 }
 
+/**
+
+
+ * Insert login accounts in bulk and return their identifiers and emails.
+
+
+ */
 async function insertRegistrationUsers(client, accounts, role) {
   const { rows } = await client.query(
     `INSERT INTO users (full_name,email,mobile_number,password_hash,role,title,must_change_password)
@@ -83,6 +110,13 @@ async function insertRegistrationUsers(client, accounts, role) {
   return rows;
 }
 
+/**
+
+
+ * Record a registration audit entry for each newly created account.
+
+
+ */
 async function writeRegistrationAudits(client, actor, role, users) {
   await client.query(
     `INSERT INTO audit_logs (actor_id,actor_name,module,action,status)
@@ -92,6 +126,13 @@ async function writeRegistrationAudits(client, actor, role, users) {
   );
 }
 
+/**
+
+
+ * Create student logins and link or create their student records.
+
+
+ */
 // The caller validates identities and holds the applicable batch/student locks.
 // A failed write must roll back both the users and student changes together.
 async function insertStudentAccounts(client, accounts, batch, actor) {
@@ -134,6 +175,13 @@ async function insertStudentAccounts(client, accounts, batch, actor) {
   }]));
 }
 
+/**
+
+
+ * Validate and optionally register a student or trainer within a transaction.
+
+
+ */
 async function registerAccount(body, role, actor, options = {}) {
   const name = typeof body.name === "string" ? body.name.trim() : "";
   const email =

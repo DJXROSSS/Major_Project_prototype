@@ -6,12 +6,19 @@ const apiHeaders = {
   "X-GitHub-Api-Version": API_VERSION,
 };
 
+/**
+ * Fetch a public GitHub user profile with the configured API version.
+ */
 async function getGithubUser(username) {
   return requestJson(`https://api.github.com/users/${encodeURIComponent(username)}`, {
     headers: apiHeaders,
   });
 }
 
+/**
+ * Fetch a GitHub profile and up to 100 recently updated owned repositories.
+ * Preserve the raw responses and summarize sampled repository statistics.
+ */
 async function fetchGithubSnapshot(username) {
   const [profile, repositories] = await Promise.all([
     getGithubUser(username),
@@ -52,6 +59,10 @@ async function fetchGithubSnapshot(username) {
   };
 }
 
+/**
+ * Fetch repository metadata and its complete default-branch file tree.
+ * Derive project scoring signals and evidence from the returned data.
+ */
 async function fetchGithubRepository(username, repository) {
   const encodedRepo = `${encodeURIComponent(username)}/${encodeURIComponent(repository)}`;
   const repositoryData = await requestJson(`https://api.github.com/repos/${encodedRepo}`, {

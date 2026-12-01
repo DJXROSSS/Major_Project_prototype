@@ -9,6 +9,10 @@ import { cn } from "@/lib/utils";
 /* ChartCard — consistent white surface for visualisations             */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Display a chart or other content inside a titled card.
+ * Supports optional descriptive text, header action, and styling overrides.
+ */
 export function ChartCard({
   title,
   description,
@@ -42,6 +46,10 @@ export function ChartCard({
 /* EmptyState                                                          */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Present an empty or unavailable state with an icon and explanatory text.
+ * An optional action can help the user proceed.
+ */
 export function EmptyState({
   icon: Icon,
   title,
@@ -71,6 +79,10 @@ export function EmptyState({
 /* TableSkeleton — loading state for tables                            */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Display placeholder rows while tabular content is loading.
+ * The number of rows and outer styling can be customized.
+ */
 export function TableSkeleton({ rows = 8, className }: { rows?: number; className?: string }) {
   return (
     <div className={cn("space-y-2.5 p-4", className)}>

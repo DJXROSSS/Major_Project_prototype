@@ -5,6 +5,9 @@ import * as TabsPrimitive from "@radix-ui/react-tabs"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * Render the tabs component. Forward additional props to TabsPrimitive.Root. Apply the shared component styling.
+ */
 function Tabs({
   className,
   ...props
@@ -18,6 +21,9 @@ function Tabs({
   )
 }
 
+/**
+ * Render the tabs list component. Forward additional props to TabsPrimitive.List. Apply the shared component styling.
+ */
 function TabsList({
   className,
   ...props
@@ -34,6 +40,9 @@ function TabsList({
   )
 }
 
+/**
+ * Render the tabs trigger component. Forward additional props to TabsPrimitive.Trigger. Apply the shared component styling.
+ */
 function TabsTrigger({
   className,
   ...props
@@ -50,6 +59,9 @@ function TabsTrigger({
   )
 }
 
+/**
+ * Render the tabs content component. Forward additional props to TabsPrimitive.Content. Apply the shared component styling.
+ */
 function TabsContent({
   className,
   ...props

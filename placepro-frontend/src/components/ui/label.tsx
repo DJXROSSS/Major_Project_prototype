@@ -5,6 +5,9 @@ import * as LabelPrimitive from "@radix-ui/react-label"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * Render the label component. Forward additional props to LabelPrimitive.Root. Apply the shared component styling.
+ */
 function Label({
   className,
   ...props

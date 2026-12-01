@@ -6,6 +6,9 @@ import { CheckIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * Render the checkbox component. Forward additional props to CheckboxPrimitive.Root. Apply the shared component styling.
+ */
 function Checkbox({
   className,
   ...props

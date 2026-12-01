@@ -7,11 +7,19 @@ const router = Router();
 const pending = new Map();
 const failures = new Map();
 
+/**
+ * Identify cached calendar failures from the former token-based integration.
+ * These entries should be refreshed instead of treated as current results.
+ */
 function isLegacyTokenCalendar(cached) {
   return ["GITHUB_TOKEN_MISSING", "GITHUB_TOKEN_SCOPE", "GITHUB_TOKEN_INVALID"].includes(cached?.calendarErrorCode) ||
     /calendar is not configured|needs? a .*github token/i.test(cached?.calendarUnavailable || "");
 }
 
+/**
+ * Return GitHub statistics for an accessible student, using a short-lived cache.
+ * Concurrent refreshes are shared and stale data can be returned after provider errors.
+ */
 router.get("/students/:studentId/github-statistics", requireAuth, requireRole(["admin", "trainer"]), requireStudentBatchAccess, async (req, res, next) => {
   res.set("Cache-Control", "private, no-store");
   try {
@@ -45,6 +53,9 @@ router.get("/students/:studentId/github-statistics", requireAuth, requireRole(["
     }
     if (!pending.has(key)) {
       if (pending.size >= 100) return res.status(503).json({ error: { code: "BUSY", message: "GitHub statistics are busy. Please retry shortly." } });
+      /**
+       * Refresh the linked profile and save it only if the link is still unchanged.
+       */
       const fetchAndSave = async () => {
         const snapshot = await fetchGithubStatistics(linked.username);
         // Do not attach an in-flight result to a profile that has changed or been removed.

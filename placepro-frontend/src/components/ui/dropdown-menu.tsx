@@ -6,12 +6,18 @@ import { CheckIcon, ChevronRightIcon, CircleIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * Render the dropdown menu component. Forward additional props to DropdownMenuPrimitive.Root.
+ */
 function DropdownMenu({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
   return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />
 }
 
+/**
+ * Render the dropdown menu portal component. Forward additional props to DropdownMenuPrimitive.Portal.
+ */
 function DropdownMenuPortal({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Portal>) {
@@ -20,6 +26,9 @@ function DropdownMenuPortal({
   )
 }
 
+/**
+ * Render the dropdown menu trigger component. Forward additional props to DropdownMenuPrimitive.Trigger.
+ */
 function DropdownMenuTrigger({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
@@ -31,6 +40,9 @@ function DropdownMenuTrigger({
   )
 }
 
+/**
+ * Render the dropdown menu content component.
+ */
 function DropdownMenuContent({
   className,
   sideOffset = 4,
@@ -51,6 +63,9 @@ function DropdownMenuContent({
   )
 }
 
+/**
+ * Render the dropdown menu group component. Forward additional props to DropdownMenuPrimitive.Group.
+ */
 function DropdownMenuGroup({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Group>) {
@@ -59,6 +74,9 @@ function DropdownMenuGroup({
   )
 }
 
+/**
+ * Render the dropdown menu item component. Forward additional props to DropdownMenuPrimitive.Item. Apply the shared component styling.
+ */
 function DropdownMenuItem({
   className,
   inset,
@@ -82,6 +100,9 @@ function DropdownMenuItem({
   )
 }
 
+/**
+ * Render the dropdown menu checkbox item component. Forward additional props to DropdownMenuPrimitive.CheckboxItem. Apply the shared component styling.
+ */
 function DropdownMenuCheckboxItem({
   className,
   children,
@@ -108,6 +129,9 @@ function DropdownMenuCheckboxItem({
   )
 }
 
+/**
+ * Render the dropdown menu radio group component. Forward additional props to DropdownMenuPrimitive.RadioGroup.
+ */
 function DropdownMenuRadioGroup({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.RadioGroup>) {
@@ -119,6 +143,9 @@ function DropdownMenuRadioGroup({
   )
 }
 
+/**
+ * Render the dropdown menu radio item component. Forward additional props to DropdownMenuPrimitive.RadioItem. Apply the shared component styling.
+ */
 function DropdownMenuRadioItem({
   className,
   children,
@@ -143,6 +170,9 @@ function DropdownMenuRadioItem({
   )
 }
 
+/**
+ * Render the dropdown menu label component. Forward additional props to DropdownMenuPrimitive.Label. Apply the shared component styling.
+ */
 function DropdownMenuLabel({
   className,
   inset,
@@ -163,6 +193,9 @@ function DropdownMenuLabel({
   )
 }
 
+/**
+ * Render the dropdown menu separator component. Forward additional props to DropdownMenuPrimitive.Separator. Apply the shared component styling.
+ */
 function DropdownMenuSeparator({
   className,
   ...props
@@ -176,6 +209,9 @@ function DropdownMenuSeparator({
   )
 }
 
+/**
+ * Render the dropdown menu shortcut component. Forward additional props to span. Apply the shared component styling.
+ */
 function DropdownMenuShortcut({
   className,
   ...props
@@ -192,12 +228,18 @@ function DropdownMenuShortcut({
   )
 }
 
+/**
+ * Render the dropdown menu sub component. Forward additional props to DropdownMenuPrimitive.Sub.
+ */
 function DropdownMenuSub({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Sub>) {
   return <DropdownMenuPrimitive.Sub data-slot="dropdown-menu-sub" {...props} />
 }
 
+/**
+ * Render the dropdown menu sub trigger component. Forward additional props to DropdownMenuPrimitive.SubTrigger. Apply the shared component styling.
+ */
 function DropdownMenuSubTrigger({
   className,
   inset,
@@ -222,6 +264,9 @@ function DropdownMenuSubTrigger({
   )
 }
 
+/**
+ * Render the dropdown menu sub content component. Forward additional props to DropdownMenuPrimitive.SubContent. Apply the shared component styling.
+ */
 function DropdownMenuSubContent({
   className,
   ...props

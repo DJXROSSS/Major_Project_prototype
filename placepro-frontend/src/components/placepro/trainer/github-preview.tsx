@@ -8,6 +8,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 const colors = ["bg-muted", "bg-emerald-100 dark:bg-primary/20", "bg-emerald-300 dark:bg-primary/40", "bg-emerald-500 dark:bg-primary/65", "bg-emerald-800 dark:bg-primary"];
 
+/**
+ * Display daily contribution counts as a calendar.
+ */
 function ContributionCalendar({ calendar }: { calendar: GithubCalendar }) {
   const offset = new Date(`${calendar.from}T00:00:00Z`).getUTCDay();
   const cells: (GithubCalendar["days"][number] | null)[] = [...Array(offset).fill(null), ...calendar.days];
@@ -38,6 +41,9 @@ function ContributionCalendar({ calendar }: { calendar: GithubCalendar }) {
   </section>;
 }
 
+/**
+ * Show a student’s GitHub statistics in an interactive preview.
+ */
 export default function GithubPreview({ studentId }: { studentId: string }) {
   const [open, setOpen] = useState(false);
   const [result, setResult] = useState<{ studentId: string; data: GithubStatisticsResponse } | null>(null);
@@ -48,7 +54,13 @@ export default function GithubPreview({ studentId }: { studentId: string }) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const content = useRef<HTMLDivElement>(null);
   const cache = useRef<{ studentId: string; expires: number; promise: Promise<GithubStatisticsResponse> } | null>(null);
+  /**
+   * Cancel the pending preview-close timer.
+   */
   const clearTimer = () => { if (timer.current) clearTimeout(timer.current); };
+  /**
+   * Schedule the GitHub preview to close after a short delay.
+   */
   const scheduleClose = () => {
     clearTimer();
     if (mode.current === "hover") timer.current = setTimeout(() => { if (!content.current?.contains(document.activeElement)) setOpen(false); }, 250);

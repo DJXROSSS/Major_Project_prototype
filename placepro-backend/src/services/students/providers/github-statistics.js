@@ -2,6 +2,10 @@ const { fetchGithubSnapshot } = require("./github.provider");
 const { requestJson, ProfileProviderError } = require("./profile-provider-error");
 const DAY = 86400000;
 
+/**
+ * Parse GitHub's public contribution calendar and validate its completeness.
+ * Rejects missing days, unexpected markup, or counts that disagree with the displayed total.
+ */
 function parsePublicCalendarHtml(html) {
   const fail = () => { throw new ProfileProviderError("GitHub's public contribution calendar changed or was incomplete", { code: "GITHUB_CALENDAR_HTML_CHANGED" }); };
   if (typeof html !== "string" || html.length < 1000 || !html.includes("js-yearly-contributions")) return fail();
@@ -40,6 +44,10 @@ function parsePublicCalendarHtml(html) {
   return { totalContributions: total, days };
 }
 
+/**
+ * Compute current and longest contribution streaks from chronological daily counts.
+ * An empty current day does not end a streak that continued through yesterday.
+ */
 function streaksFor(days) {
   let longestStreak = 0, run = 0;
   for (const day of days) { run = day.count > 0 ? run + 1 : 0; longestStreak = Math.max(longestStreak, run); }
@@ -51,6 +59,10 @@ function streaksFor(days) {
   return { currentStreak, currentStreakAtLeast: currentStreak > 0 && currentStreak === end + 1, longestStreak };
 }
 
+/**
+ * Fetch and validate a user's public contribution calendar.
+ * Provider failures are returned as an unavailable calendar with a user-facing reason.
+ */
 async function fetchContributionCalendar(username) {
   try {
     const html = await requestJson(`https://github.com/users/${encodeURIComponent(username)}/contributions`, {
@@ -74,6 +86,10 @@ async function fetchContributionCalendar(username) {
   }
 }
 
+/**
+ * Fetch a public profile snapshot and contribution calendar concurrently.
+ * Produces a normalized preview including sampled repository languages.
+ */
 async function fetchGithubStatistics(username) {
   const [snapshot, contribution] = await Promise.all([fetchGithubSnapshot(username), fetchContributionCalendar(username)]);
   const profile = snapshot.raw.profile;

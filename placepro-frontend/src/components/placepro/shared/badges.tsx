@@ -9,6 +9,9 @@ import type { PRStatus } from "@/types";
 /* Status badges — PR / NPR and generic semantic states                */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Display a student's placement readiness with a corresponding status color.
+ */
 export function PRBadge({ status, className }: { status: PRStatus; className?: string }) {
   return status === "PR" ? (
     <Badge className={cn("border-transparent bg-success-soft font-medium text-success hover:bg-success-soft", className)}>
@@ -33,6 +36,9 @@ const TONE_CLASS: Record<SemanticTone, string> = {
   neutral: "bg-muted text-muted-foreground",
 };
 
+/**
+ * Display a semantic status with an optional colored indicator.
+ */
 export function StatusBadge({
   children,
   tone = "neutral",
@@ -67,6 +73,10 @@ export function StatusBadge({
 /* ScorePill — compact score value with semantic colouring             */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Map a numeric score to a semantic color based on the configured thresholds.
+ * Non-finite values receive a neutral tone.
+ */
 export function scoreTone(value: number): SemanticTone {
   if (!Number.isFinite(value)) return "neutral";
   if (value >= 75) return "success";
@@ -75,6 +85,9 @@ export function scoreTone(value: number): SemanticTone {
   return "danger";
 }
 
+/**
+ * Convert a score to a finite number, treating missing or invalid values as null.
+ */
 function normalizeScore(value: number | string | null | undefined): number | null {
   if (value === null || value === undefined || value === "") {
     return null;
@@ -85,6 +98,10 @@ function normalizeScore(value: number | string | null | undefined): number | nul
   return Number.isFinite(numericValue) ? numericValue : null;
 }
 
+/**
+ * Render a score with threshold-based color and an optional suffix.
+ * Missing or invalid scores are shown as a dash.
+ */
 export function ScorePill({
   value,
   suffix,
@@ -121,6 +138,10 @@ const BAR_COLOR: Record<SemanticTone, string> = {
   neutral: "bg-muted-foreground/40",
 };
 
+/**
+ * Render a compact score bar and its numeric value.
+ * The bar is clamped to the 0–100 range; invalid values show a dash.
+ */
 export function MiniBar({
   value,
   className,

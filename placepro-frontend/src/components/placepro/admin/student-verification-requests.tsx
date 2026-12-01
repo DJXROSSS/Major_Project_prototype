@@ -10,6 +10,9 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 
+/**
+ * Display student verification requests for administrative review.
+ */
 export function StudentVerificationRequests() {
   const { toast } = useToast();
   const [items, setItems] = useState<StudentVerificationRequest[]>([]);
@@ -23,11 +26,17 @@ export function StudentVerificationRequests() {
   useEffect(() => { void load(); }, [load]);
   const pending = items.filter((item) => item.status === "PENDING");
 
+  /**
+   * Approve the selected student verification request.
+   */
   async function approve() {
     if (!selected || !name.trim() || !email.trim()) return;
     setSaving(true);
     try { await api.approveStudentVerification(selected.id, { name: name.trim(), email: email.trim() }); setItems((current) => current.filter((item) => item.id !== selected.id)); setSelected(null); toast({ title: "Student approved", description: "The student and their retained import data were processed." }); } catch (error) { toast({ title: "Approval failed", description: error instanceof Error ? error.message : "Try again.", variant: "destructive" }); } finally { setSaving(false); }
   }
+  /**
+   * Reject the selected student verification request.
+   */
   async function reject(item: StudentVerificationRequest) {
     const reason = window.prompt(`Reject ${item.rollNumber}? Enter a reason.`); if (reason === null) return;
     try { await api.rejectStudentVerification(item.id, reason || "Rejected by administrator"); setItems((current) => current.filter((entry) => entry.id !== item.id)); toast({ title: "Request rejected" }); } catch (error) { toast({ title: "Rejection failed", description: error instanceof Error ? error.message : "Try again.", variant: "destructive" }); }

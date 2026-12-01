@@ -5,6 +5,9 @@ import * as TooltipPrimitive from "@radix-ui/react-tooltip"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * Render the tooltip provider component. Forward additional props to TooltipPrimitive.Provider.
+ */
 function TooltipProvider({
   delayDuration = 0,
   ...props
@@ -18,6 +21,9 @@ function TooltipProvider({
   )
 }
 
+/**
+ * Render the tooltip component.
+ */
 function Tooltip({
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Root>) {
@@ -28,12 +34,18 @@ function Tooltip({
   )
 }
 
+/**
+ * Render the tooltip trigger component. Forward additional props to TooltipPrimitive.Trigger.
+ */
 function TooltipTrigger({
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {
   return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />
 }
 
+/**
+ * Render the tooltip content component.
+ */
 function TooltipContent({
   className,
   sideOffset = 0,

@@ -69,6 +69,9 @@ const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "name", label: "Name A → Z" },
 ];
 
+/**
+ * Build editable matching criteria from a saved company configuration.
+ */
 function fromCompany(company: Company): CriteriaState {
   return {
     minCgpa: company.minCgpa,
@@ -81,18 +84,30 @@ function fromCompany(company: Company): CriteriaState {
   };
 }
 
+/**
+ * Copy matching criteria so draft changes do not mutate the original state.
+ */
 function cloneState(state: CriteriaState): CriteriaState {
   return { minCgpa: state.minCgpa, criteria: state.criteria.map((c) => ({ ...c })) };
 }
 
+/**
+ * Resolve a matching criterion’s label, including the project-score criterion.
+ */
 function criterionName(skills: Skill[], skillId: string) {
   return skillId === "PROJECT_SCORE" ? "Verified project score" : skillName(skills, skillId);
 }
 
+/**
+ * Read a student’s score for a matching criterion, defaulting missing scores to zero.
+ */
 function criterionScore(student: Student, skillId: string) {
   return skillId === "PROJECT_SCORE" ? student.projectScore ?? 0 : student.scores[skillId] ?? 0;
 }
 
+/**
+ * Evaluate and review students against a company’s matching criteria.
+ */
 export default function CompanyMatchingPage() {
   const { toast } = useToast();
   const companies = useAppStore((s) => s.companies);
@@ -165,6 +180,9 @@ export default function CompanyMatchingPage() {
     return () => { sequence.current++; };
   }, [company, fetchMatches]);
 
+  /**
+   * Select a company and initialize its matching criteria.
+   */
   const handleSelectCompany = (id: string) => {
     if (id === company?.id) return;
     requestSequence.current++;
@@ -254,18 +272,30 @@ export default function CompanyMatchingPage() {
   const pageRows = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   /* filter changes flow through these handlers, so the page resets there */
+  /**
+   * Change the active matching results view.
+   */
   const changeView = (v: string) => {
     setView(v as typeof view);
     setPage(1);
   };
+  /**
+   * Update the matching results search query.
+   */
   const changeSearch = (v: string) => {
     setSearch(v);
     setPage(1);
   };
+  /**
+   * Update the placement-readiness filter for matching results.
+   */
   const changePrFilter = (v: string) => {
     setPrFilter(v);
     setPage(1);
   };
+  /**
+   * Change the sort order of matching results.
+   */
   const changeSort = (v: string) => {
     setSortBy(v as SortKey);
     setPage(1);
@@ -278,12 +308,18 @@ export default function CompanyMatchingPage() {
     draft.criteria.reduce((a, c) => a + c.weightage, 0) * 100,
   );
 
+  /**
+   * Apply changes to one draft matching criterion.
+   */
   const updateCriterion = (index: number, patch: Partial<CriterionDraft>) =>
     setDraft((d) => ({
       ...d,
       criteria: d.criteria.map((c, i) => (i === index ? { ...c, ...patch } : c)),
     }));
 
+  /**
+   * Apply the draft criteria and refresh matching results.
+   */
   const applyCriteria = async () => {
     if (!company || loading) return;
     setApplied(cloneState(draft));
@@ -291,6 +327,9 @@ export default function CompanyMatchingPage() {
     if (await fetchMatches(company.id, draft)) toast({ title: "Criteria applied", description: "Evaluated only students in the company's saved eligible batches." });
   };
 
+  /**
+   * Restore the saved company criteria and refresh matching results.
+   */
   const resetCriteria = async () => {
     if (!company || loading) return;
     setPage(1);
@@ -299,6 +338,9 @@ export default function CompanyMatchingPage() {
 
   /* ----------------------------- selection ----------------------------- */
 
+  /**
+   * Add or remove a student from the shortlist selection.
+   */
   const toggleSelected = (id: string, on: boolean) =>
     setSelected((prev) => {
       const next = new Set(prev);
@@ -312,6 +354,9 @@ export default function CompanyMatchingPage() {
     pageSelectableIds.length > 0 && pageSelectableIds.every((id) => selected.has(id));
   const somePageSelected = pageSelectableIds.some((id) => selected.has(id));
 
+  /**
+   * Toggle selection for the students on the current page.
+   */
   const togglePageSelection = () =>
     setSelected((prev) => {
       const next = new Set(prev);
@@ -320,10 +365,16 @@ export default function CompanyMatchingPage() {
       return next;
     });
 
+  /**
+   * Clear the current shortlist selection.
+   */
   const clearSelection = () => setSelected(new Set());
 
   /* ------------------------------- export ------------------------------ */
 
+  /**
+   * Request and download the selected student shortlist.
+   */
   const exportShortlist = async () => {
     if (!company || loading || error || exporting || !matchingVersion || matchedCompany?.id !== company.id) return;
     if (selected.size === 0) {

@@ -33,11 +33,18 @@ interface ImportState {
 
 let nextTask = 0;
 
+/**
+ * Return the current administrator's ID when the account can manage imports.
+ */
 function getAdminId() {
   const user = useAppStore.getState().user;
   return user?.role === "admin" && !user.mustChangePassword ? user.id : null;
 }
 
+/**
+ * Refresh collections affected by an import without applying stale results.
+ * Results are ignored if the signed-in administrator or revision has changed.
+ */
 async function refreshCollections(owner: string, revision: number) {
   const [users, students, batches] = await Promise.allSettled([api.users(), api.students(), api.batches()]);
   if (getAdminId() !== owner || useRegistrationImports.getState().revision !== revision) return;
@@ -49,12 +56,19 @@ async function refreshCollections(owner: string, revision: number) {
 }
 
 export const useRegistrationImports = create<ImportState>((set, get) => {
+  /**
+   * Replace an existing import task while leaving dismissed tasks untouched.
+   */
   function update(task: RegistrationTask) {
     set((state) => state.tasks.some(({ id }) => id === task.id)
       ? { tasks: state.tasks.map((current) => current.id === task.id ? task : current) }
       : state);
   }
 
+  /**
+   * Upload an import file and update the task through validation or failure.
+   * Progress events are ignored after the task leaves the uploading state.
+   */
   async function upload(task: UploadTask) {
     const { source, id, kind, fileName, chunkSize, mode } = task;
     try {
@@ -72,6 +86,10 @@ export const useRegistrationImports = create<ImportState>((set, get) => {
     }
   }
 
+  /**
+   * Confirm a reviewed import and refresh affected collections on success.
+   * Changed records or request failures return the task to review.
+   */
   async function finishImport(task: RegistrationReview, owner: string) {
     try {
       const result = await api.confirmRegistrationImport(task.kind, task.result.importId, task.mode, task.chunkSize);
@@ -92,6 +110,9 @@ export const useRegistrationImports = create<ImportState>((set, get) => {
   return {
     tasks: [],
     revision: 0,
+    /**
+     * Start uploading a registration import for the current administrator.
+     */
     start(source) {
       if (!getAdminId()) return;
       const task: UploadTask = {
@@ -101,6 +122,9 @@ export const useRegistrationImports = create<ImportState>((set, get) => {
       set((state) => ({ tasks: [task, ...state.tasks] }));
       void upload(task);
     },
+    /**
+     * Retry a registration import whose upload failed.
+     */
     retryUpload(id) {
       if (!getAdminId()) return;
       const task = get().tasks.find((item) => item.id === id);
@@ -109,6 +133,9 @@ export const useRegistrationImports = create<ImportState>((set, get) => {
       update(uploading);
       void upload(uploading);
     },
+    /**
+     * Confirm a reviewed registration import with the selected mode and chunk size.
+     */
     confirm(id, mode, chunkSize) {
       const owner = getAdminId();
       const task = get().tasks.find((item) => item.id === id);
@@ -117,6 +144,9 @@ export const useRegistrationImports = create<ImportState>((set, get) => {
       update(importing);
       void finishImport(importing, owner);
     },
+    /**
+     * Remove a registration import task from the progress list.
+     */
     dismiss(id) {
       set((state) => ({ tasks: state.tasks.filter((task) => task.id !== id) }));
     },

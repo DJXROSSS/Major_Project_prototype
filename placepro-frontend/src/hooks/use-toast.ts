@@ -20,6 +20,9 @@ type ToasterToast = ToastProps & {
 
 let count = 0
 
+/**
+ * Generate a new identifier for a toast notification.
+ */
 function genId() {
   count = (count + 1) % Number.MAX_SAFE_INTEGER
   return count.toString()
@@ -49,6 +52,9 @@ interface State {
 
 const toastTimeouts = new Map<string, ReturnType<typeof setTimeout>>()
 
+/**
+ * Schedule a dismissed toast for removal, avoiding duplicate timers.
+ */
 const addToRemoveQueue = (toastId: string) => {
   if (toastTimeouts.has(toastId)) {
     return
@@ -65,6 +71,9 @@ const addToRemoveQueue = (toastId: string) => {
   toastTimeouts.set(toastId, timeout)
 }
 
+/**
+ * Apply a toast action to the current notification state.
+ */
 export const reducer = (state: State, action: Action): State => {
   switch (action.type) {
     case "ADD_TOAST":
@@ -124,6 +133,9 @@ const listeners: Array<(state: State) => void> = []
 
 let memoryState: State = { toasts: [] }
 
+/**
+ * Apply a toast action and notify all subscribed listeners.
+ */
 function dispatch(action: Action) {
   memoryState = reducer(memoryState, action)
   listeners.forEach((listener) => {
@@ -133,14 +145,23 @@ function dispatch(action: Action) {
 
 type Toast = Omit<ToasterToast, "id">
 
+/**
+ * Create a toast and return controls for updating or dismissing it.
+ */
 function toast({ ...props }: Toast) {
   const id = genId()
 
+  /**
+   * Update the contents of this toast while retaining its identifier.
+   */
   const update = (props: ToasterToast) =>
     dispatch({
       type: "UPDATE_TOAST",
       toast: { ...props, id },
     })
+  /**
+   * Dismiss this toast and schedule its eventual removal.
+   */
   const dismiss = () => dispatch({ type: "DISMISS_TOAST", toastId: id })
 
   dispatch({
@@ -149,6 +170,9 @@ function toast({ ...props }: Toast) {
       ...props,
       id,
       open: true,
+      /**
+       * Dismiss the toast when its open state changes to closed.
+       */
       onOpenChange: (open) => {
         if (!open) dismiss()
       },
@@ -162,6 +186,9 @@ function toast({ ...props }: Toast) {
   }
 }
 
+/**
+ * Subscribe a component to toast state and expose notification actions.
+ */
 function useToast() {
   const [state, setState] = React.useState<State>(memoryState)
 
@@ -178,6 +205,9 @@ function useToast() {
   return {
     ...state,
     toast,
+    /**
+     * Dismiss one toast, or all toasts when no identifier is supplied.
+     */
     dismiss: (toastId?: string) => dispatch({ type: "DISMISS_TOAST", toastId }),
   }
 }

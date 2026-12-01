@@ -1,5 +1,9 @@
 const { logger } = require("../utils/logger");
 
+/**
+ * Log an Express request error and return a consistent JSON error response.
+ * Uses the error's status and code when provided, otherwise defaults to HTTP 500.
+ */
 function errorHandler(err, req, res, _next) {
   logger.error("request.failed", err, {
     requestId: req.requestId,

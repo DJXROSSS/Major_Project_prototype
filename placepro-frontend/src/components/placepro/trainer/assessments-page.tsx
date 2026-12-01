@@ -36,6 +36,9 @@ import { useToast } from "@/hooks/use-toast";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+/**
+ * Format a date or timestamp for display.
+ */
 function formatDate(iso: string): string {
   const [y, m, d] = iso.split("-");
   if (!y || !m || !d) return iso;
@@ -49,6 +52,9 @@ const TYPE_META: Record<Assessment["type"], { label: string; icon: LucideIcon }>
 
 const PAGE_SIZE = 10;
 
+/**
+ * List assessments and provide review, detail, and rollback actions.
+ */
 export default function AssessmentsPage() {
   const { toast } = useToast();
   const assessments = useAppStore((s) => s.assessments);
@@ -112,23 +118,38 @@ export default function AssessmentsPage() {
     query.trim() !== "" || typeFilter !== "all" || batchFilter !== "all" || monthFilter !== "all";
 
   /* every filter change returns to the first page */
+  /**
+   * Update the assessment search query and reset pagination.
+   */
   const onQueryChange = (v: string) => {
     setQuery(v);
     setPage(1);
   };
+  /**
+   * Update the assessment type filter and reset pagination.
+   */
   const onTypeChange = (v: string) => {
     setTypeFilter(v);
     setPage(1);
   };
+  /**
+   * Update the assessment batch filter and reset pagination.
+   */
   const onBatchChange = (v: string) => {
     setBatchFilter(v);
     setPage(1);
   };
+  /**
+   * Update the assessment month filter and reset pagination.
+   */
   const onMonthChange = (v: string) => {
     setMonthFilter(v);
     setPage(1);
   };
 
+  /**
+   * Reset the current filters to their default values.
+   */
   const resetFilters = () => {
     setQuery("");
     setTypeFilter("all");
@@ -155,6 +176,9 @@ export default function AssessmentsPage() {
       ? importedSources.find((s) => s.id === current.sourceId)
       : undefined;
 
+  /**
+   * Mark the selected assessment as reviewed.
+   */
   const handleMarkReviewed = async (a: Assessment) => {
     setPendingAction(true);
     try {
@@ -168,6 +192,9 @@ export default function AssessmentsPage() {
     } finally { setPendingAction(false); }
   };
 
+  /**
+   * Roll back the selected assessment after confirmation.
+   */
   const handleRollback = async () => {
     if (!rollbackTarget || pendingAction) return;
     setPendingAction(true);
@@ -182,6 +209,9 @@ export default function AssessmentsPage() {
     } finally { setPendingAction(false); }
   };
 
+  /**
+   * Load and display details for the selected assessment.
+   */
   const openDetails = async (assessment: Assessment) => {
     setSelected(assessment);
     setSelectedDetails(null);

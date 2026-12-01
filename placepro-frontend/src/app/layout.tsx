@@ -29,6 +29,9 @@ export const metadata: Metadata = {
   },
 };
 
+/**
+ * Provide the root document, application metadata, theme initialization, and shared layout.
+ */
 export default function RootLayout({
   children,
 }: Readonly<{

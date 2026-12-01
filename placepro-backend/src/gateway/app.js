@@ -6,6 +6,10 @@ const { errorHandler } = require("../middleware/error.middleware");
 const { requestLogger } = require("../middleware/request-logger.middleware");
 
 const app = express();
+/**
+ * Resolve a service's configured upstream URL.
+ * Fall back to its local development port when no override is set.
+ */
 const serviceUrl = (name, fallbackPort) => process.env[`${name}_SERVICE_URL`] || `http://127.0.0.1:${fallbackPort}`;
 
 app.use(
@@ -17,6 +21,9 @@ app.use(
 app.use(cookieParser());
 app.use(requestLogger("gateway"));
 
+/**
+ * Respond to the gateway's basic API connectivity check.
+ */
 app.get("/api", (_req, res) => res.status(200).json({ message: "Hello, world!" }));
 
 app.use("/api/v1/auth", createProxy(serviceUrl("AUTH", 4001)));

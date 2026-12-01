@@ -36,6 +36,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 
 /* AppHeader — aligned with content, never overlaps the sidebar        */
 
+/**
+ * Render the portal header and its navigation and search controls.
+ */
 export function AppHeader({ onOpenMobileNav }: { onOpenMobileNav: () => void }) {
   const user = useAppStore((s) => s.user);
   const route = useAppStore((s) => s.route);
@@ -46,6 +49,9 @@ export function AppHeader({ onOpenMobileNav }: { onOpenMobileNav: () => void }) 
   const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
+    /**
+     * Handle the keyboard shortcut used by the application header.
+     */
     const down = (e: KeyboardEvent) => {
       if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
@@ -138,6 +144,9 @@ export function AppHeader({ onOpenMobileNav }: { onOpenMobileNav: () => void }) 
 
 /* Notifications                                                       */
 
+/**
+ * Display the notification control in the application header.
+ */
 function NotificationBell() {
   return (
     <Popover>
@@ -166,6 +175,9 @@ function NotificationBell() {
 
 /* Global search — role aware                                          */
 
+/**
+ * Provide the application’s searchable navigation command dialog.
+ */
 function SearchCommand({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
   const user = useAppStore((s) => s.user);
   const navigate = useAppStore((s) => s.navigate);
@@ -179,6 +191,9 @@ function SearchCommand({ open, onOpenChange }: { open: boolean; onOpenChange: (v
   const isAdmin = user.role === "admin";
   const searchPool = isTrainer ? students : isAdmin ? users : [];
 
+  /**
+   * Close the command dialog and run the selected action.
+   */
   const run = (action: () => void) => {
     action();
     onOpenChange(false);

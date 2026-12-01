@@ -76,6 +76,9 @@ const EMPTY_FORM: UserForm = { mobileNumber: "", name: "", email: "", role: "adm
 
 
 
+/**
+ * List and manage user accounts and their administrative details.
+ */
 export default function UserManagementPage() {
   const batches = useAppStore((s) => s.batches);
   const addUser = useAppStore((s) => s.addUser);
@@ -132,10 +135,16 @@ export default function UserManagementPage() {
 
   const pageCount = Math.max(1, Math.ceil(result.total / PAGE_SIZE));
   const hasFilters = search !== "" || roleFilter !== "all";
+  /**
+   * Trigger a refresh of the user list.
+   */
   const refreshUsers = () => setRefreshToken((value) => value + 1);
 
   /* ----------------------------- dialog logic ----------------------------- */
 
+  /**
+   * Open the form for adding a new record.
+   */
   function openAdd() {
     setEditing(null);
     setForm(EMPTY_FORM);
@@ -143,6 +152,9 @@ export default function UserManagementPage() {
     setDialogOpen(true);
   }
 
+  /**
+   * Open the editing form with the selected record’s current values.
+   */
   function openEdit(u: AppUser) {
     setEditing(u);
     setForm({
@@ -157,6 +169,9 @@ export default function UserManagementPage() {
     setDialogOpen(true);
   }
 
+  /**
+   * Validate and save the user account form.
+   */
   async function saveUser() {
     const next: { name?: string; email?: string } = {};
     if (!form.name.trim()) next.name = "Name is required.";
@@ -193,6 +208,9 @@ export default function UserManagementPage() {
     } catch (error) { setErrors({ save: error instanceof Error ? error.message : "Unable to save account" }); }
   }
 
+  /**
+   * Change the selected user account’s active status.
+   */
   async function toggleStatus() {
     if (!confirmTarget) return;
     const next = confirmTarget.status === "active" ? "inactive" : "active";

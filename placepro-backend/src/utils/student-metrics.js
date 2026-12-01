@@ -1,3 +1,8 @@
+/**
+ * Find the student associated with a user, preferring a direct account link.
+ * An unlinked student record with the same email is used as a fallback.
+ * @returns {Promise<string|null>} Student identifier, or null when not found.
+ */
 async function findStudentId(db, user) {
   const { rows } = await db.query(
     `SELECT student_id
@@ -18,6 +23,11 @@ const PR_THRESHOLDS = {
   commSkillCode: "comm",
 };
 
+/**
+ * Calculate the average latest score for verified, approved projects.
+ * Projects without a score or an approved latest review are excluded.
+ * @returns {Promise<{projectScore: number|null, approvedProjectCount: number}>}
+ */
 async function getStudentProjectScore(db, studentId) {
   const { rows } = await db.query(
     `SELECT ROUND(AVG(latest.final_score), 2) AS project_score,
@@ -50,6 +60,11 @@ async function getStudentProjectScore(db, studentId) {
   };
 }
 
+/**
+ * Recalculate a student's skill average and placement readiness status.
+ * Readiness also requires the configured CGPA, communication and project thresholds.
+ * Missing students are ignored.
+ */
 async function recomputeAndSyncStudentReadiness(db, studentId) {
   const studentRes = await db.query(
     `SELECT student_id, cgpa FROM students WHERE student_id = $1`,
@@ -95,6 +110,10 @@ async function recomputeAndSyncStudentReadiness(db, studentId) {
   );
 }
 
+/**
+ * Recalculate readiness for a set of students in a single database update.
+ * Duplicate identifiers are removed, and an empty input requires no query.
+ */
 // Assessment imports update many students at once. Keep the formula identical to
 // recomputeAndSyncStudentReadiness while letting PostgreSQL aggregate the affected
 // set in one statement.
@@ -149,6 +168,11 @@ async function recomputeAndSyncStudentReadinessForStudents(db, studentIds) {
   );
 }
 
+/**
+ * Assemble a student API response with scores, domain averages and project data.
+ * The trend includes only evaluations from confirmed import batches.
+ * @returns {Promise<object>} Student details and derived metrics.
+ */
 async function buildStudentResponseObject(db, studentRow) {
   const studentId = studentRow.student_id;
   const projectScoreData = await getStudentProjectScore(db, studentId);

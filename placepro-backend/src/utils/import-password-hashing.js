@@ -14,6 +14,13 @@ logger.info("import.hash_concurrency_configured", { hashConcurrency });
 let activeHashers = 0;
 const waiting = [];
 
+/**
+
+
+ * Wait for a shared password-hashing slot and reserve it.
+
+
+ */
 async function acquireSlot() {
   if (activeHashers < hashConcurrency) {
     activeHashers += 1;
@@ -22,16 +29,37 @@ async function acquireSlot() {
   await new Promise((resolve) => waiting.push(resolve));
 }
 
+/**
+
+
+ * Hand a hashing slot to the next waiter or release it.
+
+
+ */
 function releaseSlot() {
   const next = waiting.shift();
   if (next) next();
   else activeHashers -= 1;
 }
 
+/**
+
+
+ * Hash imported mobile numbers with bounded concurrency and store them by email.
+
+
+ */
 async function prepareImportHashes(records, hashes) {
   let next = 0;
   let failed = false;
 
+  /**
+
+
+   * Consume records until the import finishes or a hashing operation fails.
+
+
+   */
   async function hashRecords() {
     while (!failed && next < records.length) {
       const { email, mobileNumber } = records[next++];

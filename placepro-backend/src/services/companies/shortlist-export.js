@@ -2,6 +2,10 @@ const { createHash } = require('node:crypto');
 const { companySelect, companyResponse, validateCriteria, matchingStudents } = require('./company-eligibility');
 const { evaluateMatches } = require('./company-matching');
 
+/**
+ * Hash the matching inputs and results into a stable version identifier.
+ * Object keys are sorted so database row ordering does not change the hash.
+ */
 function matchVersion(profile, minCgpa, criteria, evaluated) {
   // Aggregate query row order must not make unchanged score maps look stale.
   const canonical = JSON.stringify({ profile, minCgpa, criteria, evaluated }, (_key, value) =>
@@ -10,10 +14,17 @@ function matchVersion(profile, minCgpa, criteria, evaluated) {
   return createHash('sha256').update(canonical).digest('hex');
 }
 
+/**
+ * Throw an export error carrying the intended HTTP status.
+ */
 function fail(statusCode, message) {
   const error = new Error(message); error.statusCode = statusCode; throw error;
 }
 
+/**
+ * Encode a CSV cell and protect spreadsheet consumers from formula injection.
+ * Optionally preserve digit-only identifiers and phone numbers as text.
+ */
 function csvCell(value, preserveDigits = false) {
   let text = value === null || value === undefined ? '' : String(value);
   // CSV has no cell types. A digits-only literal preserves leading zeros and long identifiers in spreadsheet apps.
@@ -23,8 +34,16 @@ function csvCell(value, preserveDigits = false) {
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
+/**
+ * Identify a project-score criterion in either supported representation.
+ */
 const isProject = c => c.type === 'PROJECT_SCORE' || c.skillId === 'PROJECT_SCORE';
 
+/**
+ * Revalidate a selected shortlist and build its CSV export.
+ * Rejects stale matching results and students who are no longer eligible.
+ * @returns {Promise<{csv: string, fileName: string, rowCount: number}>}
+ */
 async function exportShortlist(db, companyId, body) {
   const { selectedStudentIds, criteriaOverride, matchingVersion } = body;
   if (!Array.isArray(selectedStudentIds) || !selectedStudentIds.length || selectedStudentIds.some(id =>

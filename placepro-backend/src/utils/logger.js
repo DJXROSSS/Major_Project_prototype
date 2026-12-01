@@ -1,3 +1,7 @@
+/**
+ * Extract structured error details for logging.
+ * Stack traces are omitted in production.
+ */
 function errorDetails(error) {
   if (!error) return undefined;
   return {
@@ -8,6 +12,10 @@ function errorDetails(error) {
   };
 }
 
+/**
+ * Write a JSON log entry with its timestamp, severity, service and context.
+ * Error and warning entries use their matching console streams.
+ */
 function write(level, event, context = {}) {
   const entry = {
     timestamp: new Date().toISOString(),

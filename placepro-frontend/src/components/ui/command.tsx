@@ -13,6 +13,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 
+/**
+ * Render the command component. Forward additional props to CommandPrimitive. Apply the shared component styling.
+ */
 function Command({
   className,
   ...props
@@ -29,6 +32,9 @@ function Command({
   )
 }
 
+/**
+ * Render the command dialog component. Forward additional props to Dialog.
+ */
 function CommandDialog({
   title = "Command Palette",
   description = "Search for a command to run...",
@@ -60,6 +66,9 @@ function CommandDialog({
   )
 }
 
+/**
+ * Render the command input component. Apply the shared component styling.
+ */
 function CommandInput({
   className,
   ...props
@@ -82,6 +91,9 @@ function CommandInput({
   )
 }
 
+/**
+ * Render the command list component. Forward additional props to CommandPrimitive.List. Apply the shared component styling.
+ */
 function CommandList({
   className,
   ...props
@@ -98,6 +110,9 @@ function CommandList({
   )
 }
 
+/**
+ * Render the command empty component. Forward additional props to CommandPrimitive.Empty. Apply the shared component styling.
+ */
 function CommandEmpty({
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.Empty>) {
@@ -110,6 +125,9 @@ function CommandEmpty({
   )
 }
 
+/**
+ * Render the command group component. Forward additional props to CommandPrimitive.Group. Apply the shared component styling.
+ */
 function CommandGroup({
   className,
   ...props
@@ -126,6 +144,9 @@ function CommandGroup({
   )
 }
 
+/**
+ * Render the command separator component. Forward additional props to CommandPrimitive.Separator. Apply the shared component styling.
+ */
 function CommandSeparator({
   className,
   ...props
@@ -139,6 +160,9 @@ function CommandSeparator({
   )
 }
 
+/**
+ * Render the command item component. Forward additional props to CommandPrimitive.Item. Apply the shared component styling.
+ */
 function CommandItem({
   className,
   ...props
@@ -155,6 +179,9 @@ function CommandItem({
   )
 }
 
+/**
+ * Render the command shortcut component. Forward additional props to span. Apply the shared component styling.
+ */
 function CommandShortcut({
   className,
   ...props

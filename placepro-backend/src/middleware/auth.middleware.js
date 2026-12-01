@@ -3,6 +3,9 @@ const { pool } = require("../config/db");
 
 const JWT_SECRET = process.env.JWT_SECRET || "placepro-dev-secret";
 
+/**
+ * Verify the session and active user, then enforce any required password change.
+ */
 async function requireAuth(req, res, next) {
   try {
     const authHeader = req.headers?.authorization;
@@ -61,6 +64,9 @@ async function requireAuth(req, res, next) {
   }
 }
 
+/**
+ * Create middleware that permits only users with one of the supplied roles.
+ */
 function requireRole(roles) {
   return (req, res, next) => {
     if (!req.user || !roles.includes(req.user.role)) {
@@ -72,6 +78,9 @@ function requireRole(roles) {
   };
 }
 
+/**
+ * Allow admins and trainers assigned to the requested student's batch.
+ */
 async function requireStudentBatchAccess(req, res, next) {
   try {
     if (req.user?.role === "admin") return next();

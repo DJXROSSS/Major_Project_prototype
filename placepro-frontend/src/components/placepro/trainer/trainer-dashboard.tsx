@@ -47,6 +47,9 @@ import { Card } from "@/components/ui/card";
 
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+/**
+ * Display trainer dashboard metrics and assigned student information.
+ */
 export default function TrainerDashboard() {
   const user = useAppStore((s) => s.user);
   const navigate = useAppStore((s) => s.navigate);

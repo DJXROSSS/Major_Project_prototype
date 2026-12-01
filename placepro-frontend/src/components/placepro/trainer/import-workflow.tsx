@@ -81,16 +81,25 @@ interface BatchOption {
 
 /* ------------------------------ helpers ------------------------------ */
 
+/**
+ * Format a byte count in bytes, kilobytes, or megabytes.
+ */
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+/**
+ * Normalize a spreadsheet header for matching by removing non-alphanumeric characters.
+ */
 function normalizeHeader(h: string): string {
   return h.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
+/**
+ * Split a spreadsheet header into lowercase alphanumeric words.
+ */
 function headerTokens(h: string): string[] {
   return h.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 }
@@ -130,6 +139,9 @@ const SKILL_ALIASES: Record<string, string[]> = {
   aptitude: ["quant"],
 };
 
+/**
+ * Suggest spreadsheet column mappings using roll, name, skill names, and aliases.
+ */
 function autoSuggestMapping(headers: string[], skills: Skill[]): Record<number, string> {
   const mapping: Record<number, string> = {};
   let rollTaken = false;
@@ -174,6 +186,9 @@ function findStudentByRoll(roll: string, rosterByRoll: Map<string, Student>): St
   return rosterByRoll.get(norm) ?? rosterByRoll.get(noZeros);
 }
 
+/**
+ * Trim spreadsheet cells, remove trailing empty rows, and normalize row widths.
+ */
 function sanitizeGrid(grid: string[][]): ParsedSheet | null {
   const rows = grid.map((r) => r.map((c) => String(c ?? "").trim()));
   while (rows.length > 1 && rows[rows.length - 1].every((c) => c === "")) rows.pop();
@@ -185,6 +200,9 @@ function sanitizeGrid(grid: string[][]): ParsedSheet | null {
   return { headers, rows: data };
 }
 
+/**
+ * Escape a value for inclusion in a CSV cell.
+ */
 function csvCell(v: string): string {
   return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
 }
@@ -199,6 +217,9 @@ function sampleScore(seed: string, max: number): number {
 
 /* ------------------------------ component ------------------------------ */
 
+/**
+ * Guide trainers through preparing and importing assessment results.
+ */
 export default function ImportWorkflow() {
   const { toast } = useToast();
   const user = useAppStore((s) => s.user);
@@ -314,6 +335,9 @@ export default function ImportWorkflow() {
 
   /* --------------------------- parsing pipeline --------------------------- */
 
+  /**
+   * Apply parsed spreadsheet data and file details to the import workflow.
+   */
   const applyParsed = (parsed: ParsedSheet, info: FileInfo) => {
     setSheet(parsed);
     setFileInfo(info);
@@ -330,6 +354,9 @@ export default function ImportWorkflow() {
     setStep(3);
   };
 
+  /**
+   * Read the selected workbook and extract its spreadsheet data.
+   */
   const parseWorkbook = async (file: File) => {
     const buf = await file.arrayBuffer();
     const wb = XLSX.read(buf, { type: "array" });
@@ -346,6 +373,9 @@ export default function ImportWorkflow() {
     applyParsed(parsed, { name: file.name, size: formatBytes(file.size) });
   };
 
+  /**
+   * Validate and process a selected assessment import file.
+   */
   const handleFile = async (file: File) => {
     const ext = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
     if (![".xlsx", ".xls", ".csv"].includes(ext)) {
@@ -495,6 +525,9 @@ export default function ImportWorkflow() {
 
   /* ------------------------------- actions ------------------------------- */
 
+  /**
+   * Update the target mapping for an imported spreadsheet column.
+   */
   const handleMapChange = (colIdx: number, target: string) => {
     if (!sheet) return;
     const conflicting = Object.entries(mapping).find(
@@ -521,6 +554,9 @@ export default function ImportWorkflow() {
     }
   };
 
+  /**
+   * Submit the reviewed assessment import for confirmation.
+   */
   const handleConfirm = async () => {
     if (!validation || !sheet || !fileInfo || !user || validation.rollCol === null) {
       toast({ title: "Import setup is incomplete", description: "Map a roll-number column and at least one skill column before confirming.", variant: "destructive" });
@@ -569,6 +605,9 @@ export default function ImportWorkflow() {
     }
   };
 
+  /**
+   * Reset the import workflow to its initial state.
+   */
   const resetWizard = () => {
     setStep(1);
     setAssessType("exam");
@@ -613,6 +652,9 @@ export default function ImportWorkflow() {
     },
   ];
 
+  /**
+   * Resolve a display label for an import mapping target.
+   */
   const targetLabel = (target: string): string => {
     if (target === "roll") return "Roll number";
     if (target === "name") return "Name";

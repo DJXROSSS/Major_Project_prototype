@@ -7,6 +7,9 @@ const { requireAuth, requireRole } = require("../../../middleware/auth.middlewar
 const { createImportPerformance } = require("../../../utils/import-performance");
 
 const router = Router();
+/**
+ * Normalize stored trainer identifiers to strings, treating non-arrays as empty.
+ */
 const trainerIdsOf = (value) => Array.isArray(value) ? value.map(String) : [];
 const MAX_IMPORT_ROWS = 5000;
 const MAX_IMPORT_COLUMNS = 100;
@@ -138,6 +141,10 @@ router.get("/assessments/:assessmentId", requireAuth, requireRole(["admin", "tra
   }
 });
 
+/**
+ * Roll back an imported assessment and recalculate affected student readiness.
+ * Trainers may only roll back assessments they uploaded.
+ */
 router.post("/assessments/:assessmentId/rollback", requireAuth, requireRole(["admin", "trainer"]), async (req, res, next) => {
   try {
     await withTransaction(async (client) => {
@@ -180,6 +187,9 @@ router.post("/assessments/:assessmentId/rollback", requireAuth, requireRole(["ad
   } catch (err) { next(err); }
 });
 
+/**
+ * Update the review flag for a confirmed assessment and record the change.
+ */
 router.patch("/assessments/:assessmentId", requireAuth, requireRole(["admin", "trainer"]), async (req, res, next) => {
   try {
     const { reviewed } = req.body;
@@ -195,6 +205,10 @@ router.patch("/assessments/:assessmentId", requireAuth, requireRole(["admin", "t
   }
 });
 
+/**
+ * Parse and validate an uploaded assessment spreadsheet for preview.
+ * Trainers can only import into their assigned active batches.
+ */
 router.post("/assessment-imports/preview", requireAuth, requireRole(["admin", "trainer"]), upload.single("file"), async (req, res, next) => {
   const performance = createImportPerformance("assessment-preview", req.requestId);
   try {

@@ -25,6 +25,9 @@ const badgeVariants = cva(
   }
 )
 
+/**
+ * Render the badge component. Forward additional props to Comp. Apply the shared component styling.
+ */
 function Badge({
   className,
   variant,

@@ -5,6 +5,10 @@ const { requireAuth } = require("../../../middleware/auth.middleware");
 
 const router = Router();
 
+/**
+ * Return dashboard metrics appropriate to the authenticated user's role.
+ * Trainer results are restricted to assigned active batches.
+ */
 router.get("/dashboard", requireAuth, async (req, res, next) => {
   try {
     const role = req.user.role;

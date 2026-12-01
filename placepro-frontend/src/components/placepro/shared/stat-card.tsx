@@ -9,6 +9,10 @@ import { cn } from "@/lib/utils";
 /* variant "hero" renders on the forest-green surface for hierarchy.   */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Display a dashboard metric with an icon and optional trend or explanatory text.
+ * The hero variant uses a highlighted surface for prominent metrics.
+ */
 export function StatCard({
   label,
   value,

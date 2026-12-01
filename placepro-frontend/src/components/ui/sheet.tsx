@@ -6,28 +6,43 @@ import { XIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * Render the sheet component. Forward additional props to SheetPrimitive.Root.
+ */
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />
 }
 
+/**
+ * Render the sheet trigger component. Forward additional props to SheetPrimitive.Trigger.
+ */
 function SheetTrigger({
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Trigger>) {
   return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />
 }
 
+/**
+ * Render the sheet close component. Forward additional props to SheetPrimitive.Close.
+ */
 function SheetClose({
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Close>) {
   return <SheetPrimitive.Close data-slot="sheet-close" {...props} />
 }
 
+/**
+ * Render the sheet portal component. Forward additional props to SheetPrimitive.Portal.
+ */
 function SheetPortal({
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Portal>) {
   return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />
 }
 
+/**
+ * Render the sheet overlay component. Forward additional props to SheetPrimitive.Overlay. Apply the shared component styling.
+ */
 function SheetOverlay({
   className,
   ...props
@@ -44,6 +59,9 @@ function SheetOverlay({
   )
 }
 
+/**
+ * Render the sheet content component.
+ */
 function SheetContent({
   className,
   children,
@@ -81,6 +99,9 @@ function SheetContent({
   )
 }
 
+/**
+ * Render the sheet header component. Forward additional props to div. Apply the shared component styling.
+ */
 function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -91,6 +112,9 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/**
+ * Render the sheet footer component. Forward additional props to div. Apply the shared component styling.
+ */
 function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -101,6 +125,9 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/**
+ * Render the sheet title component. Forward additional props to SheetPrimitive.Title. Apply the shared component styling.
+ */
 function SheetTitle({
   className,
   ...props
@@ -114,6 +141,9 @@ function SheetTitle({
   )
 }
 
+/**
+ * Render the sheet description component. Forward additional props to SheetPrimitive.Description. Apply the shared component styling.
+ */
 function SheetDescription({
   className,
   ...props

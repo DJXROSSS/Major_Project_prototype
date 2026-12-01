@@ -31,6 +31,10 @@ import AuditLogsPage from "@/components/placepro/admin/audit-logs-page";
 /* RouteView — resolves the in-app route to a portal screen            */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Render the portal screen associated with the current route and user role.
+ * Disallowed routes are hidden and unknown pages receive an empty state.
+ */
 export default function RouteView({ route }: { route: Route }) {
   const user = useAppStore((s) => s.user);
   if (!user || !canVisit(user.role, route.page)) return null;

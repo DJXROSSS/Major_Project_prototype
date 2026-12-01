@@ -14,6 +14,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+/**
+ * Create a browser download from the supplied content and filename.
+ */
 function download(content: BlobPart, type: string, name: string) {
   const url = URL.createObjectURL(new Blob([content], { type }));
   const anchor = document.createElement("a");
@@ -27,6 +30,9 @@ function download(content: BlobPart, type: string, name: string) {
 
 const PRESET_CHUNK_SIZES = [100, 250, 500, 1000];
 
+/**
+ * Render the registration import chunk-size selector.
+ */
 function ChunkSize({ initialSize, onChange }: {
   initialSize: number;
   onChange: (value: number | null) => void;
@@ -61,6 +67,9 @@ function ChunkSize({ initialSize, onChange }: {
   );
 }
 
+/**
+ * Upload and configure a student or trainer registration import.
+ */
 export default function RegistrationImport({
   role,
   batches,
@@ -82,6 +91,9 @@ export default function RegistrationImport({
   const [error, setError] = useState("");
   const [chunkSize, setChunkSize] = useState<number | null>(500);
   const start = useRegistrationImports((state) => state.start);
+  /**
+   * Download the registration import template for the selected account type.
+   */
   const downloadTemplate = async () => {
     setDownloading(true);
     setError("");
@@ -190,6 +202,9 @@ export default function RegistrationImport({
   );
 }
 
+/**
+ * Display import validation results and provide a confirmation action.
+ */
 export function RegistrationImportReview({ task, onConfirm }: { task: RegistrationReview; onConfirm: () => void }) {
   const { kind, result } = task;
   const [mode, setMode] = useState(task.mode);

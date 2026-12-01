@@ -1,3 +1,7 @@
+/**
+ * Evaluate student eligibility and calculate weighted compatibility scores.
+ * Results are sorted by compatibility, then name and student ID for ties.
+ */
 // Shared unchanged scoring and ranking for the matching UI and shortlist export.
 function evaluateMatches(allStudents, minCgpa, criteria) {
     const totalWeight = criteria.reduce(

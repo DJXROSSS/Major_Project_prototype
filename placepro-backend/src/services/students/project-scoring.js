@@ -8,6 +8,10 @@ const AUTOMATED_WEIGHTS = {
   originalRepository: 15,
 };
 
+/**
+ * Score repository signals using the current automated project formula.
+ * Returns the total, individual contributions, and formula version.
+ */
 function scoreProjectRepository(signals) {
   const breakdown = {
     readme: signals.readmePresent ? AUTOMATED_WEIGHTS.readme : 0,
@@ -21,6 +25,10 @@ function scoreProjectRepository(signals) {
   return { score, breakdown, formulaVersion: PROJECT_FORMULA_VERSION };
 }
 
+/**
+ * Combine automated and trainer scores using a 40/60 weighting.
+ * Rejects non-finite values and rounds the result to two decimal places.
+ */
 function combineProjectScore(automaticScore, trainerScore) {
   if (!Number.isFinite(automaticScore) || !Number.isFinite(trainerScore)) {
     throw new TypeError("Project scores must be finite numbers");

@@ -3,6 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import type { Skill } from "@/types";
 import { api } from "@/lib/placepro/api";
 
+/**
+ * Load and manage the user’s visible subject-column preferences.
+ */
 export function useSubjectColumns() {
   const [subjects, setSubjects] = useState<Skill[]>([]);
   const [columns, setColumns] = useState<Record<string, boolean> | null>(null);
@@ -16,6 +19,9 @@ export function useSubjectColumns() {
   useEffect(() => {
     const requests = generation;
     let live = true;
+    /**
+     * Load the saved subject-column preferences.
+     */
     const load = async () => {
       if (busy.current) return;
       const request = ++generation.current;
@@ -34,8 +40,14 @@ export function useSubjectColumns() {
     window.addEventListener("focus", load);
     return () => { live = false; requests.current++; window.removeEventListener("focus", load); };
   }, [reload]);
+  /**
+   * Determine whether a subject column is visible using saved or default preferences.
+   */
   const selected = (s: Skill) => columns?.[s.id] ?? s.defaultVisible ?? false;
   const visible = subjects.filter(selected);
+  /**
+   * Persist the selected subject-column preferences.
+   */
   async function save(patch: Record<string, boolean> | null) {
     if (busy.current || !ready || loading) return;
     busy.current = true; setSaving(true); setError(null);
@@ -50,5 +62,11 @@ export function useSubjectColumns() {
       if (request === generation.current) { setColumns(previous); setError("Column changes could not be saved. Your previous selection was restored."); }
     } finally { busy.current = false; if (request === generation.current) setSaving(false); }
   }
-  return { subjects, visible, selected, save, loading, ready, saving, error, retry: () => setReload(n => n + 1) };
+  return {
+    subjects, visible, selected, save, loading, ready, saving, error,
+    /**
+     * Retry loading the subject-column preferences.
+     */
+    retry: () => setReload(n => n + 1),
+  };
 }

@@ -67,16 +67,25 @@ const DOMAIN_GUIDANCE: Record<string, string> = {
     "Rehearse a 90-second introduction and structure scenario answers with the STAR format.",
 };
 
+/**
+ * Format an assessment date for display.
+ */
 function fmtDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
+/**
+ * Choose a display color for a score bar.
+ */
 function barColor(value: number): string {
   if (value >= 60) return "var(--chart-1)";
   if (value >= 45) return "var(--chart-3)";
   return "var(--chart-5)";
 }
 
+/**
+ * Display a student’s profile, assessment history, and project information.
+ */
 export default function StudentProfilePage() {
   const navigate = useAppStore((s) => s.navigate);
   const route = useAppStore((s) => s.route);
@@ -128,6 +137,9 @@ export default function StudentProfilePage() {
     return () => { cancelled = true; };
   }, [studentId]);
 
+  /**
+   * Submit the trainer’s review of a student project.
+   */
   async function reviewProject(project: StudentProject) {
     if (!studentId) return;
     const draft = projectReviewDrafts[project.id] ?? {
@@ -203,6 +215,9 @@ export default function StudentProfilePage() {
     }
   }
 
+  /**
+   * Update the draft review values for a project.
+   */
   function updateProjectReviewDraft(
     project: StudentProject,
     patch: Partial<{ trainerScore: string; ownershipConfirmed: boolean; vivaCompleted: boolean }>,
@@ -236,6 +251,9 @@ export default function StudentProfilePage() {
       }],
     }));
     const sortedHistory = [...history].sort((a, b) => +new Date(b.date) - +new Date(a.date));
+    /**
+     * Find the current student’s result in an assessment.
+     */
     const resultFor = (a: Assessment) => a.results.find((r) => r.studentId === student.id);
     const assessed = sortedHistory.filter((a) => resultFor(a) !== undefined);
     const avgPct = assessed.length
@@ -319,6 +337,9 @@ export default function StudentProfilePage() {
   const barData = model.skillEntries.map((s) => ({ name: s.name, score: s.score }));
 
   /* ------------------------------ report download ------------------------------ */
+  /**
+   * Generate and download the displayed student report.
+   */
   const handleDownloadReport = () => {
     const lines: string[] = [];
     lines.push("PLACEPRO — STUDENT PERFORMANCE REPORT");

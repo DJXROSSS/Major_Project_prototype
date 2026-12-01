@@ -14,6 +14,9 @@ import { cn } from "@/lib/utils";
 /* LoginPage — institutional sign-in with role-based redirect          */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Display the sign-in form and submit credentials to the session store.
+ */
 export default function LoginPage() {
   const login = useAppStore((s) => s.login);
   const [email, setEmail] = useState("");
@@ -27,6 +30,9 @@ export default function LoginPage() {
   const emailInvalid = touched && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const passwordInvalid = touched && password.length < 4;
 
+  /**
+   * Submit the sign-in form and handle the authentication result.
+   */
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setTouched(true);

@@ -63,6 +63,9 @@ interface CompanyForm {
 
 const EMPTY_FORM: CompanyForm = { eligibleBatchIds: [], name: "", role: "", industry: "", minCgpa: 6, criteria: [] };
 
+/**
+ * Manage company roles, eligible batches, and matching requirements.
+ */
 export default function CompanyRequirementsPage() {
   const companies = useAppStore((s) => s.companies);
   const skills = useAppStore((s) => s.skills);
@@ -99,11 +102,17 @@ export default function CompanyRequirementsPage() {
 
   const totalWeight = form.criteria.reduce((a, c) => a + (Number.isFinite(c.weightage) ? c.weightage : 0), 0);
 
+  /**
+   * Resolve a criterion label from the configured skills or project-score option.
+   */
   function skillName(skillId: string) {
     if (skillId === "PROJECT_SCORE") return "Verified project score";
     return skills.find((s) => s.id === skillId)?.name ?? "Unknown skill";
   }
 
+  /**
+   * Convert a saved company into editable form values.
+   */
   function toForm(c: Company): CompanyForm {
     return {
       eligibleBatchIds: [...(c.eligibleBatchIds ?? [])],
@@ -120,6 +129,9 @@ export default function CompanyRequirementsPage() {
     };
   }
 
+  /**
+   * Open the form for adding a new record.
+   */
   function openAdd() {
     setEditing(null);
     setForm(EMPTY_FORM);
@@ -127,6 +139,9 @@ export default function CompanyRequirementsPage() {
     setDialogOpen(true);
   }
 
+  /**
+   * Open the editing form with the selected record’s current values.
+   */
   function openEdit(c: Company) {
     setEditing(c);
     setForm(toForm(c));
@@ -134,6 +149,9 @@ export default function CompanyRequirementsPage() {
     setDialogOpen(true);
   }
 
+  /**
+   * Update a criterion row in the company requirements form.
+   */
   function updateRow(i: number, patch: Partial<CriterionRow>) {
     setForm((f) => ({
       ...f,
@@ -141,10 +159,16 @@ export default function CompanyRequirementsPage() {
     }));
   }
 
+  /**
+   * Remove a criterion row from the company requirements form.
+   */
   function removeRow(i: number) {
     setForm((f) => ({ ...f, criteria: f.criteria.filter((_, idx) => idx !== i) }));
   }
 
+  /**
+   * Add a skill criterion to the company requirements form.
+   */
   function addRow() {
     if (!numericSkills.length) return;
     setForm((f) => ({
@@ -156,6 +180,9 @@ export default function CompanyRequirementsPage() {
     }));
   }
 
+  /**
+   * Add a project-score criterion to the requirements form.
+   */
   function addProjectScoreRow() {
     setForm((f) => ({
       ...f,
@@ -165,6 +192,9 @@ export default function CompanyRequirementsPage() {
     }));
   }
 
+  /**
+   * Validate and save the company requirements form.
+   */
   async function saveCompany() {
     if (saving) return;
     const next: Record<string, string> = {};
@@ -194,6 +224,9 @@ export default function CompanyRequirementsPage() {
     } finally { setSaving(false); }
   }
 
+  /**
+   * Confirm deletion of the selected record.
+   */
   async function confirmDelete() {
     if (!deleting || saving) return;
     setSaving(true);

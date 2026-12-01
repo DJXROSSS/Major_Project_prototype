@@ -28,12 +28,18 @@ import { Card } from "@/components/ui/card";
 
 const DATE_OPTS: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" };
 
+/**
+ * Classify a skill score for display with a label and semantic tone.
+ */
 function skillStatus(score: number): { label: string; tone: "success" | "info" | "danger" } {
   if (score >= 75) return { label: "Strong", tone: "success" };
   if (score >= 60) return { label: "Developing", tone: "info" };
   return { label: "Needs attention", tone: "danger" };
 }
 
+/**
+ * Display the signed-in student’s assessment and skill performance.
+ */
 export default function MyPerformancePage() {
   const user = useAppStore((s) => s.user);
   const navigate = useAppStore((s) => s.navigate);

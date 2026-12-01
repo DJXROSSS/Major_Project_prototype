@@ -8,6 +8,9 @@ import { useAppStore } from "@/lib/placepro/store";
 import { useRegistrationImports, type RegistrationTask } from "@/lib/placepro/registration-imports";
 import { RegistrationImportReview } from "./registration-import";
 
+/**
+ * Determine whether an import task is currently being processed.
+ */
 function isActive({ status }: RegistrationTask) {
   return status === "uploading" || status === "validating" || status === "importing";
 }
@@ -21,10 +24,16 @@ const statusLabels = {
   complete: "Import complete",
 };
 
+/**
+ * Choose the display label for an import task, including review errors.
+ */
 function statusLabel(task: RegistrationTask) {
   return task.status === "ready" && task.error ? "Review required" : statusLabels[task.status];
 }
 
+/**
+ * Show registration import progress, errors, and review actions.
+ */
 export default function RegistrationImportProgress() {
   const isAdmin = useAppStore((state) => state.user?.role === "admin" && !state.user.mustChangePassword);
   const tasks = useRegistrationImports((state) => state.tasks);

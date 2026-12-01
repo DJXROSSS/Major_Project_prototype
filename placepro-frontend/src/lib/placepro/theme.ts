@@ -30,11 +30,19 @@ export const initializeTheme = `(() => {
   });
 })();`;
 
+/**
+ * Read the theme preference currently stored on the document root.
+ * Unrecognized or missing values fall back to the system preference.
+ */
 export function getThemePreference(): ThemePreference {
   const theme = document.documentElement.dataset.theme;
   return theme === "light" || theme === "dark" ? theme : "system";
 }
 
+/**
+ * Apply and persist a valid theme preference, then notify subscribers.
+ * The current tab still updates when browser storage is unavailable.
+ */
 export function setThemePreference(theme: string) {
   if (theme !== "system" && theme !== "light" && theme !== "dark") return;
   document.documentElement.dataset.theme = theme;
@@ -42,6 +50,10 @@ export function setThemePreference(theme: string) {
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
+/**
+ * Subscribe to local and cross-tab theme changes.
+ * Returns a cleanup function that removes both event listeners.
+ */
 export function subscribeToTheme(listener: () => void) {
   window.addEventListener(CHANGE_EVENT, listener);
   window.addEventListener("storage", listener);

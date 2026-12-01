@@ -19,6 +19,9 @@ import { useRouter } from "next/navigation";
 /* AppShell — floating sidebar + header + content + sticky footer      */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Wrap portal content with navigation, header, and shared dialogs.
+ */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pinned = useAppStore((s) => s.sidebarPinned);
   const setSidebarPinned = useAppStore((s) => s.setSidebarPinned);
@@ -75,6 +78,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 /* Help & Support                                                      */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Display the portal’s help dialog.
+ */
 function HelpDialog() {
   const uiDialog = useAppStore((s) => s.uiDialog);
   const closeDialog = useAppStore((s) => s.closeDialog);
@@ -112,6 +118,9 @@ function HelpDialog() {
 /* Settings — functional display preferences                           */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Display settings available from the application shell.
+ */
 function SettingsDialog() {
   const uiDialog = useAppStore((s) => s.uiDialog);
   const closeDialog = useAppStore((s) => s.closeDialog);

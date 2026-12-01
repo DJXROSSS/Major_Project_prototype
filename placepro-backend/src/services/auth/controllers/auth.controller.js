@@ -9,6 +9,9 @@ const { MOBILE_FIRST_LOGIN, REGISTRATION_PASSWORD_COST } = require("../../../uti
 const router = Router();
 const JWT_SECRET = process.env.JWT_SECRET || "placepro-dev-secret";
 const cookieOptions = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: process.env.NODE_ENV === "production" ? "none" : "lax", maxAge: 7 * 24 * 60 * 60 * 1000 };
+/**
+ * Sign a seven-day session, set its cookie, and return the public user details.
+ */
 function session(res, u) {
   const token = jwt.sign({ 
           userId: u.user_id, 
@@ -20,8 +23,18 @@ function session(res, u) {
   return { token, user: { id: String(u.user_id), name: u.full_name, email: u.email, role: String(u.role).toLowerCase(),
     title: u.title || u.role, mustChangePassword: Boolean(u.must_change_password), ...(u.student_id ? { studentId: String(u.student_id) } : {}) } };
 }
+/**
+ * Return the same authentication error for invalid credentials.
+ */
 const denied = res => res.status(401).json({ error: { code: "INVALID_CREDENTIALS", message: "Invalid email or password" } });
 
+/**
+
+
+ * Verify a stored hash or an eligible first-login mobile number.
+
+
+ */
 function matchesPassword(user, password) {
   if (user.password_hash !== MOBILE_FIRST_LOGIN) return bcrypt.compare(password, user.password_hash);
   const mobile = user.mobile_number;
@@ -31,6 +44,13 @@ function matchesPassword(user, password) {
   return supplied.length === mobile.length && timingSafeEqual(supplied, Buffer.from(mobile, "utf8"));
 }
 
+/**
+
+
+ * Authenticate an active user, audit the login, and issue a session.
+
+
+ */
 router.post("/auth/login", authRateLimit(), async (req, res, next) => {
   try {
     const { email, password } = req.body;
@@ -42,10 +62,16 @@ router.post("/auth/login", authRateLimit(), async (req, res, next) => {
     res.json(session(res, u));
   } catch (error) { next(error); }
 });
+/**
+ * Return the authenticated user without exposing the internal auth version.
+ */
 router.get("/auth/me", requireAuth, (req, res) => {
   const { authVersion, ...user } = req.user;
   res.json({ user: { ...user, id: String(user.id) } });
 });
+/**
+ * Validate and replace the password, invalidate old sessions, and issue a new one.
+ */
 router.post("/auth/change-password", requireAuth, authRateLimit(), async (req, res, next) => {
   try {
     const { currentPassword, newPassword } = req.body;
@@ -71,6 +97,9 @@ router.post("/auth/change-password", requireAuth, authRateLimit(), async (req, r
     res.json(session(res, u));
   } catch (error) { next(error); }
 });
+/**
+ * Audit the logout and clear the session cookie.
+ */
 router.post("/auth/logout", requireAuth, async (req, res, next) => {
   try {
     await writeAuditLog(req.user.id, req.user.name, "Auth", "User signed out", "success");

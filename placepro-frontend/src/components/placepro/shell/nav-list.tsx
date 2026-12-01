@@ -17,6 +17,9 @@ import {
 /* NavList — shared between the floating sidebar and the mobile drawer */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Render the PlacePro sidebar mark at the requested size.
+ */
 export function SidebarMark({ size = 34 }: { size?: number }) {
   return (
     <span
@@ -29,6 +32,10 @@ export function SidebarMark({ size = 34 }: { size?: number }) {
   );
 }
 
+/**
+ * Render role-specific navigation and sidebar controls for the signed-in user.
+ * Collapsed links use tooltips and accessible labels.
+ */
 export function NavList({
   expanded,
   onNavigate,

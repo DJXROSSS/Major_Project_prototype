@@ -56,6 +56,9 @@ const EMPTY_FORM: BatchForm = {
   name: "", department: "", academicYears: "", sectionMode: "auto", sectionCount: "", manualSections: "", trainerIds: [],
 };
 
+/**
+ * Display academic batches and provide controls for managing them.
+ */
 export default function BatchManagementPage() {
   const batches = useAppStore((s) => s.batches);
   const addBatch = useAppStore((s) => s.addBatch);
@@ -97,6 +100,9 @@ export default function BatchManagementPage() {
 
   useEffect(() => {
     let active = true;
+    /**
+     * Load trainers available for assignment to batches.
+     */
     async function loadTrainers() {
       setTrainersLoading(true);
       setTrainersError("");
@@ -146,6 +152,9 @@ export default function BatchManagementPage() {
     return () => { active = false; };
   }, [batchView]);
 
+  /**
+   * Open the form for creating a new record.
+   */
   function openCreate() {
     setEditing(null);
     setForm(EMPTY_FORM);
@@ -155,6 +164,9 @@ export default function BatchManagementPage() {
     setDialogOpen(true);
   }
 
+  /**
+   * Open the editing form with the selected record’s current values.
+   */
   function openEdit(b: Batch) {
     setEditing(b);
     setForm({
@@ -172,18 +184,27 @@ export default function BatchManagementPage() {
     setDialogOpen(true);
   }
 
+  /**
+   * Change how sections are configured in the batch form.
+   */
   function changeSectionMode(mode: SectionMode) {
     setForm((current) => ({ ...current, sectionMode: mode }));
     setSectionsEdited(true);
     setErrors((current) => ({ ...current, sections: undefined }));
   }
 
+  /**
+   * Change whether sections are enabled for the batch.
+   */
   function toggleSections(batchId: string) {
     setExpandedSections((current) => current.includes(batchId)
       ? current.filter((id) => id !== batchId)
       : [...current, batchId]);
   }
 
+  /**
+   * Confirm the selected batch lifecycle operation.
+   */
   async function confirmLifecycle(event: React.MouseEvent) {
     event.preventDefault();
     if (!lifecycleTarget || lifecycleBusy) return;
@@ -206,6 +227,9 @@ export default function BatchManagementPage() {
     }
   }
 
+  /**
+   * Confirm the selected trainer-assignment resolution.
+   */
   async function confirmResolution() {
     if (!resolutionTarget || resolutionBusy) return;
     setResolutionBusy(true);
@@ -231,6 +255,9 @@ export default function BatchManagementPage() {
     }
   }
 
+  /**
+   * Toggle a trainer’s assignment in the batch form.
+   */
   function toggleTrainer(id: string, checked: boolean) {
     setForm((f) => ({
       ...f,
@@ -238,6 +265,9 @@ export default function BatchManagementPage() {
     }));
   }
 
+  /**
+   * Validate and save the batch form.
+   */
   async function saveBatch() {
     const next: { name?: string; department?: string; sections?: string } = {};
     if (!form.name.trim()) next.name = "Batch name is required.";

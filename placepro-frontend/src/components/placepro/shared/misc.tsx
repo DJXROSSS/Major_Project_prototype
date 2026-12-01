@@ -15,6 +15,10 @@ const AVATAR_TINTS = [
   "bg-info-soft text-info",
 ];
 
+/**
+ * Render up to two initials with a deterministic tint derived from the name.
+ * Supports three display sizes and optional styling overrides.
+ */
 export function UserAvatar({
   name,
   size = "md",
@@ -51,6 +55,10 @@ export function UserAvatar({
 /* TablePagination — controlled pagination footer                      */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Render controlled previous and next page controls with a record count.
+ * The footer is hidden when there is only one page.
+ */
 export function TablePagination({
   page,
   pageCount,
@@ -87,6 +95,9 @@ export function TablePagination({
 /* Kbd — keyboard hint styling                                         */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Display a keyboard shortcut or key label with consistent styling.
+ */
 export function Kbd({ children }: { children: React.ReactNode }) {
   return (
     <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground">
@@ -99,6 +110,9 @@ export function Kbd({ children }: { children: React.ReactNode }) {
 /* InfoRow — label / value pair used across profile screens            */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Display a labeled value in a compact profile detail row.
+ */
 export function InfoRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-4 py-2">

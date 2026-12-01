@@ -39,10 +39,16 @@ const STATUS_CLASS: Record<StudentCodingProfile["verificationStatus"], string> =
   REJECTED: "bg-destructive/10 text-destructive",
 };
 
+/**
+ * Extract an error message or return the supplied fallback.
+ */
 function messageFor(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback;
 }
 
+/**
+ * Format a date or timestamp for display.
+ */
 function formatDate(value: string | null) {
   if (!value) return "Not yet";
   const date = new Date(value);
@@ -51,10 +57,16 @@ function formatDate(value: string | null) {
     : date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
 
+/**
+ * Convert a camel-case metric key into a readable label.
+ */
 function metricLabel(key: string) {
   return key.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (letter) => letter.toUpperCase());
 }
 
+/**
+ * Format a metric value for display, including numbers and date strings.
+ */
 function metricValue(value: unknown) {
   if (typeof value === "number") return value.toLocaleString();
   if (typeof value === "string") {
@@ -66,6 +78,9 @@ function metricValue(value: unknown) {
   return String(value);
 }
 
+/**
+ * Select displayable scalar metrics from the latest profile snapshot.
+ */
 function snapshotMetrics(profile: StudentCodingProfile) {
   const metrics = profile.latestSnapshot?.metrics;
   if (!metrics) return [];
@@ -75,6 +90,9 @@ function snapshotMetrics(profile: StudentCodingProfile) {
   );
 }
 
+/**
+ * Manage coding profiles and projects and display their collected metrics.
+ */
 export default function ProfileIntelligencePage() {
   const navigate = useAppStore((state) => state.navigate);
   const { toast } = useToast();
@@ -113,6 +131,9 @@ export default function ProfileIntelligencePage() {
     };
   }, []);
 
+  /**
+   * Reload the signed-in student’s coding profiles.
+   */
   async function refreshProfiles() {
     setRefreshing(true);
     try {
@@ -129,6 +150,9 @@ export default function ProfileIntelligencePage() {
     }
   }
 
+  /**
+   * Submit a coding profile and begin its verification flow.
+   */
   async function addProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const trimmedUsername = username.trim();
@@ -161,6 +185,9 @@ export default function ProfileIntelligencePage() {
     }
   }
 
+  /**
+   * Submit a project repository for evaluation.
+   */
   async function submitProject(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmittingProject(true);
@@ -195,6 +222,9 @@ export default function ProfileIntelligencePage() {
     }
   }
 
+  /**
+   * Request a new verification challenge for the profile.
+   */
   async function regenerateChallenge(profile: StudentCodingProfile) {
     setBusyProfileId(profile.id);
     try {
@@ -215,6 +245,9 @@ export default function ProfileIntelligencePage() {
     }
   }
 
+  /**
+   * Verify the selected coding profile using its challenge.
+   */
   async function verifyProfile(profile: StudentCodingProfile) {
     setBusyProfileId(profile.id);
     try {
@@ -239,6 +272,9 @@ export default function ProfileIntelligencePage() {
     }
   }
 
+  /**
+   * Refresh metrics for the selected coding profile.
+   */
   async function syncProfile(profile: StudentCodingProfile) {
     setBusyProfileId(profile.id);
     try {
@@ -268,6 +304,9 @@ export default function ProfileIntelligencePage() {
     }
   }
 
+  /**
+   * Remove the selected coding profile.
+   */
   async function deleteProfile(profile: StudentCodingProfile) {
     setBusyProfileId(profile.id);
     try {
@@ -291,6 +330,9 @@ export default function ProfileIntelligencePage() {
     }
   }
 
+  /**
+   * Copy the verification token for use in the external profile.
+   */
   async function copyToken(token: string) {
     try {
       await navigator.clipboard.writeText(token);

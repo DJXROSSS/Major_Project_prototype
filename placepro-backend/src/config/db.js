@@ -14,6 +14,12 @@ pool.on("error", (error) => {
   logger.error("database.pool_error", error);
 });
 
+/**
+ * Run work with a dedicated database client inside a transaction.
+ * Commits on success, rolls back on failure, and always releases the client.
+ * @param {Function} fn Work to execute with the connected client.
+ * @returns {Promise<*>} The value returned by the work.
+ */
 async function withTransaction(fn) {
   const client = await pool.connect();
 
@@ -36,6 +42,17 @@ async function withTransaction(fn) {
   }
 }
 
+/**
+ * Persist an audit event using the shared connection pool.
+ * Optional metadata is serialized as JSON before it is stored.
+ * @param {number|string} actorId Identifier of the user performing the action.
+ * @param {string} actorName Display name of the actor.
+ * @param {string} moduleName Application module associated with the event.
+ * @param {string} action Description of the action.
+ * @param {string} [status='success'] Outcome of the action.
+ * @param {object} [metadata] Additional event details.
+ * @returns {Promise<void>}
+ */
 async function writeAuditLog(
   actorId,
   actorName,

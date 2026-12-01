@@ -14,6 +14,9 @@ export const SIDEBAR_COLLAPSED = 72;
 export const SIDEBAR_EXPANDED = 244;
 export const SIDEBAR_OFFSET = 18;
 
+/**
+ * Render the desktop sidebar and its expansion behavior.
+ */
 export function AppSidebar() {
   const pinned = useAppStore((s) => s.sidebarPinned);
   const openDialog = useAppStore((s) => s.openDialog);

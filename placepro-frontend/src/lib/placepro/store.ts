@@ -99,6 +99,9 @@ export const useAppStore = create<AppState>((set) => ({
   rosterLoaded: false,
   dataError: null,
 
+  /**
+   * Authenticate the user and refresh application data after sign-in.
+   */
   login: async (email, password) => {
     try {
       const { user } = await api.login(email, password);
@@ -110,11 +113,17 @@ export const useAppStore = create<AppState>((set) => ({
     }
   },
 
+  /**
+   * End the session and clear user-specific application state.
+   */
   logout: async () => {
     try { await api.logout(); } catch { /* Clear the local session even when the gateway is unavailable. */ }
     set({ user: null, rosterLoaded: false, route: { page: "dashboard" }, students: [], assessments: [], feedback: [], skills: [], domains: [], batches: [], companies: [], users: [], auditLogs: [], dashboard: null });
   },
 
+  /**
+   * Restore the current session and refresh data when authentication succeeds.
+   */
   restoreSession: async () => {
     try {
       const { user } = await api.me();
@@ -126,6 +135,9 @@ export const useAppStore = create<AppState>((set) => ({
     }
   },
 
+  /**
+   * Load role-specific portal data and update refresh and error state.
+   */
   refreshData: async () => {
     const user = useAppStore.getState().user;
     if (!user || user.mustChangePassword) return;
@@ -168,42 +180,96 @@ export const useAppStore = create<AppState>((set) => ({
     }
   },
 
+  /**
+   * Navigate to an allowed page for the signed-in user.
+   */
   navigate: (page, params) => {
     const user = useAppStore.getState().user;
     if (user && canVisit(user.role, page)) pushNavigation(routeHref(user.role, page, params));
   },
 
+  /**
+   * Replace the cached evaluation domains.
+   */
   setDomains: (domains) => set({ domains }),
 
+  /**
+   * Update the sidebar pin preference.
+   */
   setSidebarPinned: (pinned) => set({ sidebarPinned: pinned }),
 
+  /**
+   * Open the selected shared application dialog.
+   */
   openDialog: (dialog) => set({ uiDialog: dialog }),
+  /**
+   * Close the current shared application dialog.
+   */
   closeDialog: () => set({ uiDialog: null }),
 
+  /**
+   * Create a skill and add it to the local collection.
+   */
   addSkill: async (skill) => { const created = await api.createSkill(skill); set((s) => ({ skills: [created, ...s.skills] })); },
+  /**
+   * Save a skill update and replace the cached record.
+   */
   updateSkill: async (id, patch) => { const updated = await api.updateSkill(id, patch); set((s) => ({ skills: s.skills.map((sk) => sk.id === id ? updated : sk) })); },
+  /**
+   * Delete a skill and remove it from the local collection.
+   */
   deleteSkill: async (id) => { await api.deleteSkill(id); set((s) => ({ skills: s.skills.filter((sk) => sk.id !== id) })); },
 
+  /**
+   * Create a company and add it to the local collection.
+   */
   addCompany: async (company) => { const created = await api.createCompany(company); set((s) => ({ companies: [created, ...s.companies] })); },
+  /**
+   * Save a company update and replace the cached record.
+   */
   updateCompany: async (id, patch) => { const updated = await api.updateCompany(id, patch); set((s) => ({ companies: s.companies.map((c) => c.id === id ? updated : c) })); },
+  /**
+   * Delete a company and remove it from the local collection.
+   */
   deleteCompany: async (id) => { await api.deleteCompany(id); set((s) => ({ companies: s.companies.filter((c) => c.id !== id) })); },
 
+  /**
+   * Create a user and add the returned account to the local collection.
+   */
   addUser: async (user) => { const created = await api.createUser(user); set((s) => ({ users: [created, ...s.users] })); },
+  /**
+   * Save a user update and merge the returned account into the cache.
+   */
   updateUser: async (id, patch) => { const updated = await api.updateUser(id, patch); set((s) => ({ users: s.users.map((u) => u.id === id ? { ...u, ...updated } : u) })); },
 
+  /**
+   * Create a batch and refresh the local batch list.
+   */
   addBatch: async (batch) => { await api.createBatch(batch); const batches = await api.batches(); set({ batches }); },
+  /**
+   * Save a batch update and replace the cached record.
+   */
   updateBatch: async (id, patch) => { const updated = await api.updateBatch(id, patch); set((s) => ({ batches: s.batches.map((b) => b.id === id ? updated : b) })); },
 
+  /**
+   * Add an imported assessment and its source to local state.
+   */
   importAssessment: (assessment, source) =>
     set((s) => ({
       assessments: [assessment, ...s.assessments],
       importedSources: [source, ...s.importedSources],
     })),
 
+  /**
+   * Mark an assessment reviewed and update its local state.
+   */
   markAssessmentReviewed: async (id) => {
     await api.reviewAssessment(id);
     set((s) => ({ assessments: s.assessments.map((a) => a.id === id ? { ...a, reviewed: true } : a) }));
   },
+  /**
+   * Roll back an assessment and refresh the affected portal data.
+   */
   rollbackAssessment: async (id) => {
     await api.rollbackAssessment(id);
     set((s) => ({ assessments: s.assessments.filter((a) => a.id !== id) }));

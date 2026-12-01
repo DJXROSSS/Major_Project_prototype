@@ -40,6 +40,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 const GREEN = "var(--chart-1)";
 const AMBER = "var(--chart-3)";
 
+/**
+ * Present administrative summary metrics and recent activity.
+ */
 export default function AdminDashboard() {
   const users = useAppStore((s) => s.users);
   const batches = useAppStore((s) => s.batches);
@@ -51,6 +54,9 @@ export default function AdminDashboard() {
   const isRefreshing = useAppStore((s) => s.isRefreshing);
 
   const stats = useMemo(() => {
+    /**
+     * Count users in a role from the dashboard summary.
+     */
     const countRole = (role: string) => dashboard?.userCounts
       ? dashboard.userCounts.filter((entry) => entry.role === role).reduce((sum, entry) => sum + entry.count, 0)
       : users.filter((u) => u.role === role).length;
@@ -234,6 +240,9 @@ export default function AdminDashboard() {
   );
 }
 
+/**
+ * Display the faculty directory and load its available records.
+ */
 function FacultyDirectory() {
   const [faculty, setFaculty] = useState<AppUser[]>([]);
   const [loading, setLoading] = useState(true);
@@ -241,6 +250,9 @@ function FacultyDirectory() {
 
   useEffect(() => {
     let active = true;
+    /**
+     * Load faculty records for the administrative directory.
+     */
     const loadFaculty = async () => {
       const allFaculty: AppUser[] = [];
       for (let page = 1; ; page += 1) {
@@ -307,6 +319,9 @@ function FacultyDirectory() {
 }
 
 /* helpers + shared recharts styling */
+/**
+ * Format an audit timestamp for the dashboard.
+ */
 function formatLogTime(iso: string) {
   const d = new Date(iso);
   return `${d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}, ${d.toLocaleTimeString("en-IN", {

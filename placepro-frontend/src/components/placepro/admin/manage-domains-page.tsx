@@ -27,6 +27,9 @@ import { useToast } from "@/hooks/use-toast";
 type DomainForm = { name: string; code: string; description: string; active: boolean };
 const EMPTY_FORM: DomainForm = { name: "", code: "", description: "", active: true };
 
+/**
+ * Display and manage the evaluation domains used by the application.
+ */
 export default function ManageDomainsPage() {
   const domains = useAppStore((s) => s.domains);
   const setDomains = useAppStore((s) => s.setDomains);
@@ -60,22 +63,34 @@ export default function ManageDomainsPage() {
       .some((value) => value.toLowerCase().includes(query)));
   }, [domains, search]);
 
+  /**
+   * Open the form for adding a new record.
+   */
   function openAdd() {
     setEditing(null); setForm(EMPTY_FORM); setFormError(null); setDialogOpen(true);
   }
 
+  /**
+   * Open the editing form with the selected record’s current values.
+   */
   function openEdit(domain: EvaluationDomain) {
     setEditing(domain);
     setForm({ name: domain.name, code: domain.code ?? "", description: domain.description, active: domain.active });
     setFormError(null); setDialogOpen(true);
   }
 
+  /**
+   * Reload the evaluation domain list.
+   */
   async function reloadDomains() {
     const items = await api.domains();
     setDomains(items);
     await refreshData();
   }
 
+  /**
+   * Validate and save the domain form.
+   */
   async function saveDomain() {
     if (!form.name.trim()) { setFormError("Domain name is required."); return; }
     if (form.code.trim() && !/^[a-z][a-z0-9_]{0,39}$/.test(form.code.trim())) {
@@ -94,6 +109,9 @@ export default function ManageDomainsPage() {
     } finally { setSaving(false); }
   }
 
+  /**
+   * Change the enabled state of the selected domain.
+   */
   async function toggleDomain(domain: EvaluationDomain) {
     try {
       await api.updateDomain(domain.id, { active: !domain.active });
@@ -104,6 +122,9 @@ export default function ManageDomainsPage() {
     }
   }
 
+  /**
+   * Delete the selected domain.
+   */
   async function deleteDomain() {
     if (!deleting) return;
     try {
