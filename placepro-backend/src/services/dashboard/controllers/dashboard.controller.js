@@ -77,7 +77,8 @@ router.get("/dashboard", requireAuth, async (req, res, next) => {
       });
     }
 
-    // Trainer dashboard
+    // Narrow the active batches to this trainer's assignments, optionally selecting one batch;
+    // the student rows below then supply both the dashboard list and its derived metrics.
     const batchId = req.query.batchId;
     const params = [String(req.user.id)];
     const conditions = ["ab.status='active'", `EXISTS (SELECT 1 FROM jsonb_array_elements_text(CASE WHEN jsonb_typeof(ab.trainer_ids)='array' THEN ab.trainer_ids ELSE '[]'::jsonb END) trainer_id WHERE trainer_id=$1)`];

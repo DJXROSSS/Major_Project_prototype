@@ -46,7 +46,7 @@ export interface Student {
   batch: string;
   section: string;
   cgpa: number;
-  /** skillId -> average score (0-100) */
+  /** Average score (0-100) keyed by skill id or backend numeric id; skillEntries resolves aliases. */
   scores: Record<string, number>;
   /** Backend-computed mean score for each skill domain. */
   domainAverages?: Record<string, number>;
@@ -54,7 +54,7 @@ export interface Student {
   prStatus: PRStatus;
   projectScore?: number | null;
   approvedProjectCount?: number;
-  /** chronological average % across recent assessments */
+  /** Assessment averages ordered oldest to newest; the dashboard uses this before deriving a trend. */
   trend: number[];
 }
 

@@ -2,7 +2,8 @@
  * Evaluate student eligibility and calculate weighted compatibility scores.
  * Results are sorted by compatibility, then name and student ID for ties.
  */
-// Shared unchanged scoring and ranking for the matching UI and shortlist export.
+// The matching endpoint and shortlist exporter use this evaluator so eligibility,
+// weighted scores, and deterministic ordering stay consistent between both paths.
 function evaluateMatches(allStudents, minCgpa, criteria) {
     const totalWeight = criteria.reduce(
       (acc, c) => acc + Number(c.weightage || 0), 

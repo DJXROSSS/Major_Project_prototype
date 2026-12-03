@@ -32,7 +32,9 @@ function statusLabel(task: RegistrationTask) {
 }
 
 /**
- * Show registration import progress, errors, and review actions.
+ * Subscribe to the import store and expose its upload/validation/confirmation
+ * lifecycle in the shared progress panel. Admins can retry failed uploads, open
+ * ready or completed previews, and dismiss tasks that are no longer active.
  */
 export default function RegistrationImportProgress() {
   const isAdmin = useAppStore((state) => state.user?.role === "admin" && !state.user.mustChangePassword);

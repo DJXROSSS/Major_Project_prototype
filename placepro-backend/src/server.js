@@ -1,2 +1,2 @@
-// Backward-compatible gateway entry point. Use `npm start` to run every service.
+// Legacy root launcher delegates to the gateway; `npm start` launches the gateway and all service processes.
 require("./gateway/server");

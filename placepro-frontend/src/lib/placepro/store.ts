@@ -100,7 +100,8 @@ export const useAppStore = create<AppState>((set) => ({
   dataError: null,
 
   /**
-   * Authenticate the user and refresh application data after sign-in.
+   * Authenticate through the API, store the returned session user, then load
+   * that role's portal data through refreshData before reporting success.
    */
   login: async (email, password) => {
     try {
@@ -122,7 +123,9 @@ export const useAppStore = create<AppState>((set) => ({
   },
 
   /**
-   * Restore the current session and refresh data when authentication succeeds.
+   * Restore the cookie-backed session with api.me(); on success, reuse
+   * refreshData to populate the same role-specific cache as an interactive login.
+   * A missing or expired session clears the user without loading portal data.
    */
   restoreSession: async () => {
     try {
@@ -136,7 +139,11 @@ export const useAppStore = create<AppState>((set) => ({
   },
 
   /**
-   * Load role-specific portal data and update refresh and error state.
+   * Load the collections shared by the signed-in role and normalize them into
+   * the app-store cache. Students get their own profile, assessments and feedback;
+   * staff get dashboard data and shared collections, with admin-only users and
+   * audit logs. The student roster is only a bounded snapshot—roster pages query
+   * their paginated endpoint—and failures leave an error for the shell to display.
    */
   refreshData: async () => {
     const user = useAppStore.getState().user;

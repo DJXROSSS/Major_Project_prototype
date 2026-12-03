@@ -79,7 +79,10 @@ function requireRole(roles) {
 }
 
 /**
- * Allow admins and trainers assigned to the requested student's batch.
+ * Used after authentication and role checks on student project/GitHub routes:
+ * admins pass, while trainers must be assigned to the student's batch (matched
+ * by batch ID or legacy name). A trainer without a matching assignment receives
+ * 404, hiding both missing and inaccessible student records.
  */
 async function requireStudentBatchAccess(req, res, next) {
   try {

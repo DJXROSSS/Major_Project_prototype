@@ -1,6 +1,6 @@
 "use client"
 
-// Inspired by react-hot-toast library
+// A provider-free, module-level toast store shared by the toast hook and toaster.
 import * as React from "react"
 
 import type {
@@ -53,7 +53,8 @@ interface State {
 const toastTimeouts = new Map<string, ReturnType<typeof setTimeout>>()
 
 /**
- * Schedule a dismissed toast for removal, avoiding duplicate timers.
+ * Queue removal after the close animation delay. Repeated dismissals for the same
+ * toast reuse its existing timer; the timer dispatches removal to all subscribers.
  */
 const addToRemoveQueue = (toastId: string) => {
   if (toastTimeouts.has(toastId)) {
@@ -72,7 +73,8 @@ const addToRemoveQueue = (toastId: string) => {
 }
 
 /**
- * Apply a toast action to the current notification state.
+ * Reduce toast actions to the in-memory list. Dismissal closes matching toasts
+ * immediately and schedules their later removal through addToRemoveQueue.
  */
 export const reducer = (state: State, action: Action): State => {
   switch (action.type) {
@@ -134,7 +136,8 @@ const listeners: Array<(state: State) => void> = []
 let memoryState: State = { toasts: [] }
 
 /**
- * Apply a toast action and notify all subscribed listeners.
+ * Update the singleton state through the reducer, then publish it to every
+ * component subscribed by useToast; toast creation and dismissal both use this path.
  */
 function dispatch(action: Action) {
   memoryState = reducer(memoryState, action)
@@ -187,7 +190,8 @@ function toast({ ...props }: Toast) {
 }
 
 /**
- * Subscribe a component to toast state and expose notification actions.
+ * Subscribe this component's React state to the module-level toast store and
+ * return the shared creator plus a dismiss action; no provider is required.
  */
 function useToast() {
   const [state, setState] = React.useState<State>(memoryState)

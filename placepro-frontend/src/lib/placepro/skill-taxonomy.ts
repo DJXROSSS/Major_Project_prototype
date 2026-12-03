@@ -61,7 +61,8 @@ export const domainSkills = (skills: Skill[] = [], domain: string): Skill[] => {
 
 /**
  * Convert a student's score map into named skill entries.
- * Known code and numeric ID aliases are deduplicated before unknown scores are added.
+ * Resolve active taxonomy skills first, preferring the skill id over its numeric
+ * alias; then add any unmatched score keys with fallback names and domains.
  */
 export const skillEntries = (
   student: Student,
@@ -69,11 +70,11 @@ export const skillEntries = (
 ): { id: string; name: string; domain: string; score: number }[] => {
   if (!student || !student.scores) return [];
 
-  // Deduplicate keys: student.scores may have both 'dsa' and '1' for the same skill
+  // Track both aliases when a taxonomy skill is matched so one skill is not emitted twice.
   const seenSkillCodes = new Set<string>();
   const entries: { id: string; name: string; domain: string; score: number }[] = [];
 
-  // First process from known skills taxonomy
+  // Resolve known skills first so entries use the current taxonomy's names and domains.
   for (const skill of skills) {
     const numericId = (skill as { numericId?: string }).numericId;
     let score: number | undefined;
@@ -96,7 +97,7 @@ export const skillEntries = (
     }
   }
 
-  // Next, include any remaining scores from student.scores that were not in active taxonomy
+  // Preserve scores absent from the current taxonomy with fallback name/domain labels.
   for (const [rawId, score] of Object.entries(student.scores)) {
     const rawLower = rawId.toLowerCase();
     if (!seenSkillCodes.has(rawLower)) {
@@ -115,7 +116,8 @@ export const skillEntries = (
 
 /**
  * Return the student's domain averages, preferring values supplied by the backend.
- * When those are absent, calculate averages from the available skill scores.
+ * Otherwise derive them from skillEntries so taxonomy aliases and fallback skills
+ * are handled consistently with the dashboard's per-skill summaries.
  */
 export const domainScores = (
   student: Student,

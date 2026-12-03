@@ -42,8 +42,9 @@ function getAdminId() {
 }
 
 /**
- * Refresh collections affected by an import without applying stale results.
- * Results are ignored if the signed-in administrator or revision has changed.
+ * Reload the collections changed by a confirmed import, applying each successful
+ * response to the app store. Ignore late responses if the importing administrator
+ * has signed out/switched accounts or a newer import has advanced the revision.
  */
 async function refreshCollections(owner: string, revision: number) {
   const [users, students, batches] = await Promise.allSettled([api.users(), api.students(), api.batches()]);
@@ -57,7 +58,9 @@ async function refreshCollections(owner: string, revision: number) {
 
 export const useRegistrationImports = create<ImportState>((set, get) => {
   /**
-   * Replace an existing import task while leaving dismissed tasks untouched.
+   * Replace a task by id in the shared progress/review store. If it was dismissed
+   * while an async request was running, leave the list unchanged rather than
+   * accidentally adding that completed request back.
    */
   function update(task: RegistrationTask) {
     set((state) => state.tasks.some(({ id }) => id === task.id)
@@ -66,8 +69,9 @@ export const useRegistrationImports = create<ImportState>((set, get) => {
   }
 
   /**
-   * Upload an import file and update the task through validation or failure.
-   * Progress events are ignored after the task leaves the uploading state.
+   * Build the role-specific multipart preview request and advance the shared task
+   * from upload progress to validation, then to review or retryable failure.
+   * Ignore progress callbacks once the task is no longer in its uploading state.
    */
   async function upload(task: UploadTask) {
     const { source, id, kind, fileName, chunkSize, mode } = task;
@@ -87,8 +91,9 @@ export const useRegistrationImports = create<ImportState>((set, get) => {
   }
 
   /**
-   * Confirm a reviewed import and refresh affected collections on success.
-   * Changed records or request failures return the task to review.
+   * Submit the reviewed preview. Changed records return updated validation to the
+   * review UI; confirmed imports complete the task and refresh app-store collections.
+   * Request failures also return the task to review with an error.
    */
   async function finishImport(task: RegistrationReview, owner: string) {
     try {
@@ -111,7 +116,8 @@ export const useRegistrationImports = create<ImportState>((set, get) => {
     tasks: [],
     revision: 0,
     /**
-     * Start uploading a registration import for the current administrator.
+     * Create a task for the active administrator and begin its async preview upload.
+     * The global progress panel subscribes to this store to render each state change.
      */
     start(source) {
       if (!getAdminId()) return;
@@ -123,7 +129,7 @@ export const useRegistrationImports = create<ImportState>((set, get) => {
       void upload(task);
     },
     /**
-     * Retry a registration import whose upload failed.
+     * Reset a failed upload task and run the same preview flow again.
      */
     retryUpload(id) {
       if (!getAdminId()) return;
@@ -134,7 +140,8 @@ export const useRegistrationImports = create<ImportState>((set, get) => {
       void upload(uploading);
     },
     /**
-     * Confirm a reviewed registration import with the selected mode and chunk size.
+     * Move a ready preview into the importing state, then confirm it against the
+     * server using the review dialog's mode and chunk size.
      */
     confirm(id, mode, chunkSize) {
       const owner = getAdminId();

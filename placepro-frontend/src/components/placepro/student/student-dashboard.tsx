@@ -87,7 +87,8 @@ export default function StudentDashboard() {
     const strong = evaluatedEntries.filter((s) => s.score >= 75).sort((a, b) => b.score - a.score);
     const target = evaluatedEntries.filter((s) => s.score < 60).sort((a, b) => a.score - b.score);
 
-    // Distinguish technical vs soft skills
+    // Use the first communication/soft-domain entry as the communication score;
+    // average all other evaluated entries for technical performance.
     const commSkill = evaluatedEntries.find(
       (e) =>
         e.id === "comm" ||
@@ -110,7 +111,8 @@ export default function StudentDashboard() {
       .filter((f) => f.studentId === student.id && f.approved)
       .sort((a, b) => b.date.localeCompare(a.date));
 
-    // Trend over time: use student.trend or build from historical assessments
+    // Prefer the backend's chronological trend; otherwise collect this student's
+    // results from the date-sorted assessments in oldest-to-newest order.
     let trendScores = student.trend ?? [];
     if (!trendScores.length && byDate.length > 0) {
       trendScores = [...byDate]

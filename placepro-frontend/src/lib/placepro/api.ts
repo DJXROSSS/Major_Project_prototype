@@ -24,8 +24,9 @@ function responseError(body: { error?: { message?: string; details?: ApiErrorDet
 }
 
 /**
- * Send an authenticated API request and parse its JSON response.
- * Logs failures unless the caller intentionally aborted the request.
+ * Send a cookie-authenticated request, normalize non-2xx responses to ApiError,
+ * and return the parsed JSON body (or undefined for 204 responses).
+ * Failures are logged unless the caller's AbortSignal was intentionally triggered.
  */
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const method = init.method ?? "GET";
@@ -46,8 +47,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 /**
- * Upload a registration file and report upload progress to the caller.
- * Resolves with the preview response or rejects on HTTP, network, or abort errors.
+ * Upload a registration file with XMLHttpRequest so the import store can report
+ * byte progress and switch from uploading to validating when transfer completes.
+ * Cookie credentials and API error handling match request(); network and abort
+ * failures reject so the store can move the task to its retryable error state.
  */
 function uploadRegistrationPreview(path: string, form: FormData, onProgress: (progress: number | "uploaded") => void) {
   return new Promise<RegistrationImportResult>((resolve, reject) => {
@@ -263,9 +266,10 @@ export const api = {
    * Fetch the current user’s role-specific dashboard.
    */
   dashboard: () => request<DashboardData>("/dashboard"),
-  // Compatibility snapshot only. Complete rosters must use listStudents page-by-page.
+  // Store refreshes use this bounded first-page snapshot for dashboard context;
+  // roster screens must use listStudents so filters and pagination cover all records.
   /**
-   * Fetch the bounded first page of the student roster.
+   * Fetch the first 100 students for the shared store's convenience snapshot.
    */
   students: () => request<Paginated<Student>>("/students?page=1&pageSize=100"),
   /**

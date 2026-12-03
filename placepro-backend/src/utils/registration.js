@@ -1,7 +1,8 @@
 const bcrypt = require("bcryptjs");
 const { withTransaction } = require("../config/db");
 const REGISTRATION_PASSWORD_COST = 12;
-// Bulk accounts use their stored mobile number until they set a password.
+// Imported accounts carry this sentinel; auth.controller.js accepts the stored mobile number only
+// for the required first-login password change, then replaces the sentinel with a password hash.
 const MOBILE_FIRST_LOGIN = "!mobile-first-login";
 
 /**

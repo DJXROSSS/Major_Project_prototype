@@ -14,7 +14,7 @@ const trainerIdsOf = (value) => Array.isArray(value) ? value.map(String) : [];
 const MAX_IMPORT_ROWS = 5000;
 const MAX_IMPORT_COLUMNS = 100;
 const IMPORT_WRITE_BATCH_SIZE = 500;
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 8 } }); //5mb
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 8 } }); // Cap each spreadsheet upload at 5 MB, with one file and eight form fields.
 
 router.get("/assessments", requireAuth, requireRole(["admin", "trainer"]), async (req, res, next) => {
   try {
@@ -164,7 +164,7 @@ router.post("/assessments/:assessmentId/rollback", requireAuth, requireRole(["ad
         `SELECT DISTINCT student_id FROM evaluation_records WHERE batch_id = $1 ORDER BY student_id`,
         [assessment.batch_id]
       );
-      // Ratings belong to evaluation records and are removed by ON DELETE CASCADE.
+      // Ratings are child evaluation records and cascade-delete here; the affected IDs collected above are recomputed below.
       await client.query(`DELETE FROM evaluation_records WHERE batch_id = $1`, [assessment.batch_id]);
       await client.query(
         `UPDATE import_student_reviews SET status = 'REJECTED', reviewed_by = $2,

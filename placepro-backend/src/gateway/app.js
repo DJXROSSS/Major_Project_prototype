@@ -7,8 +7,9 @@ const { requestLogger } = require("../middleware/request-logger.middleware");
 
 const app = express();
 /**
- * Resolve a service's configured upstream URL.
- * Fall back to its local development port when no override is set.
+ * Resolve the upstream base URL used by the proxy mounted for each service.
+ * Callers provide the environment-variable prefix and local development port;
+ * deployments can override the fallback with `<NAME>_SERVICE_URL`.
  */
 const serviceUrl = (name, fallbackPort) => process.env[`${name}_SERVICE_URL`] || `http://127.0.0.1:${fallbackPort}`;
 
@@ -22,7 +23,8 @@ app.use(cookieParser());
 app.use(requestLogger("gateway"));
 
 /**
- * Respond to the gateway's basic API connectivity check.
+ * Provide a lightweight gateway connectivity check. This confirms the gateway
+ * can accept API requests, but does not probe the downstream services.
  */
 app.get("/api", (_req, res) => res.status(200).json({ message: "Hello, world!" }));
 

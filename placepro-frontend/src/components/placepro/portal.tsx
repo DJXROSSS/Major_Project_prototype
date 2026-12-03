@@ -10,8 +10,10 @@ import { AppShell } from "@/components/placepro/shell/app-shell";
 import RouteView from "@/components/placepro/route-view";
 
 /**
- * Restore the session and select the appropriate authentication or portal screen.
- * Synchronizes allowed routes with application state and refreshes roster data as needed.
+ * Restore the session through the app store, then render the matching sign-in,
+ * password-change, unavailable-route, or portal view. Once signed in, resolve
+ * the URL against the user's role and mirror it to the store; the store loads
+ * role-specific data, while roster pages fetch their own paginated results.
  */
 export default function Portal() {
   const user = useAppStore(s => s.user);

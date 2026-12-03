@@ -1,7 +1,13 @@
 /**
- * Limit attempts per IP and user or email within a per-process time window.
+ * Apply a fixed-window attempt bucket per IP and account identity. Login uses
+ * the normalized, length-capped email; password changes use req.user.id because
+ * requireAuth runs first. The first admitted request fixes the expiry, and each
+ * admitted request consumes an attempt. Expired buckets are pruned on
+ * later requests; once 10,000 live keys exist, unseen keys are rejected instead
+ * of growing the map. A rejected request gets 429 and Retry-After without
+ * reaching the route handler.
  */
-// Per auth-service process. Do not trust client-supplied forwarding headers.
+// Buckets are process-local; use Express's req.ip rather than parsing a client-provided forwarding header.
 function authRateLimit(limit = 15, windowMs = 15 * 60 * 1000) {
   const attempts = new Map();
   return (req, res, next) => {

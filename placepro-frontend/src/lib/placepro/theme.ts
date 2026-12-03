@@ -3,7 +3,8 @@ export type ThemePreference = "system" | "light" | "dark";
 const STORAGE_KEY = "placepro-theme";
 const CHANGE_EVENT = "placepro-theme-change";
 
-// Apply the saved preference before the body is painted, then follow OS and tab changes.
+// RootLayout runs this before hydration: apply the saved/system theme before paint,
+// then keep the document class in sync with OS changes and preference changes in any tab.
 export const initializeTheme = `(() => {
   const root = document.documentElement;
   const storageKey = ${JSON.stringify(STORAGE_KEY)};
@@ -40,8 +41,9 @@ export function getThemePreference(): ThemePreference {
 }
 
 /**
- * Apply and persist a valid theme preference, then notify subscribers.
- * The current tab still updates when browser storage is unavailable.
+ * Update the document immediately, persist the preference when storage is available,
+ * and emit the same-tab event consumed by SettingsDialog's theme subscription.
+ * Storage events propagate changes from other tabs; storage failure only skips persistence.
  */
 export function setThemePreference(theme: string) {
   if (theme !== "system" && theme !== "light" && theme !== "dark") return;
